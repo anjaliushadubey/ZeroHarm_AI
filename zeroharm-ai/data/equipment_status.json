@@ -1,1 +1,29 @@
-[]
+[
+  {
+    "equipment_id": "EQ-COKE-OVEN-BATTERY-4",
+    "zone_id": "Z-COB-01",
+    "name": "Coke Oven Battery 4",
+    "status": "maintenance",
+    "process_state": "unstable_pressure",
+    "last_maintenance": "2026-06-28",
+    "scada_tag": "COB4.PRESSURE.MAIN"
+  },
+  {
+    "equipment_id": "EQ-NAPHTHA-TANK-2",
+    "zone_id": "Z-TNK-02",
+    "name": "Naphtha Storage Tank 2",
+    "status": "maintenance",
+    "process_state": "ventilation_active",
+    "last_maintenance": "2026-06-21",
+    "scada_tag": "TNK2.LEL.ROOF"
+  },
+  {
+    "equipment_id": "EQ-BOILER-FEED-PUMP-1",
+    "zone_id": "Z-UTL-03",
+    "name": "Boiler Feed Pump 1",
+    "status": "normal",
+    "process_state": "running",
+    "last_maintenance": "2026-06-15",
+    "scada_tag": "UTIL.BFP1.STATUS"
+  }
+]

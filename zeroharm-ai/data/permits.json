@@ -1,1 +1,35 @@
-[]
+[
+  {
+    "permit_id": "PTW-2026-0712",
+    "permit_type": "hot_work",
+    "zone_id": "Z-COB-01",
+    "equipment_id": "EQ-COKE-OVEN-BATTERY-4",
+    "status": "active",
+    "issued_to": "Mechanical Maintenance A",
+    "valid_from": "2026-07-03T08:30:00+05:30",
+    "valid_to": "2026-07-03T12:30:00+05:30",
+    "controls": ["gas_test", "fire_watch", "isolation_certificate"]
+  },
+  {
+    "permit_id": "PTW-2026-0714",
+    "permit_type": "confined_space",
+    "zone_id": "Z-TNK-02",
+    "equipment_id": "EQ-NAPHTHA-TANK-2",
+    "status": "active",
+    "issued_to": "Inspection Team B",
+    "valid_from": "2026-07-03T07:45:00+05:30",
+    "valid_to": "2026-07-03T11:45:00+05:30",
+    "controls": ["attendant", "ventilation", "continuous_gas_monitor"]
+  },
+  {
+    "permit_id": "PTW-2026-0708",
+    "permit_type": "electrical_isolation",
+    "zone_id": "Z-UTL-03",
+    "equipment_id": "EQ-BOILER-FEED-PUMP-1",
+    "status": "closed",
+    "issued_to": "Electrical Team C",
+    "valid_from": "2026-07-02T14:00:00+05:30",
+    "valid_to": "2026-07-02T18:00:00+05:30",
+    "controls": ["lockout_tagout", "supervisor_signoff"]
+  }
+]

@@ -1,1 +1,20 @@
-[]
+[
+  {
+    "incident_id": "NM-2026-014",
+    "zone_id": "Z-COB-01",
+    "type": "near_miss",
+    "severity": "high",
+    "date": "2026-06-18",
+    "summary": "CO spike during maintenance handover; work paused after manual supervisor intervention.",
+    "corrective_action": "Require automated permit hold on abnormal gas pressure trend."
+  },
+  {
+    "incident_id": "NM-2026-009",
+    "zone_id": "Z-TNK-02",
+    "type": "near_miss",
+    "severity": "medium",
+    "date": "2026-05-29",
+    "summary": "LEL increased during confined-space preparation while ventilation was unstable.",
+    "corrective_action": "Continuous gas monitor to be tied to permit status."
+  }
+]

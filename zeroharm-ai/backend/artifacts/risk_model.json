@@ -1,0 +1,21 @@
+{
+  "trained_at": "2026-07-03T06:06:18.581639+00:00",
+  "source_file": "C:\\ZeroHarm_AI\\zeroharm-ai\\data\\training\\safety_events.json",
+  "source_records": 6,
+  "positive_incident_records": 3,
+  "thresholds": {
+    "elevated_gas_ppm": 73.6,
+    "critical_gas_ppm": 79.2,
+    "pressure_delta_kpa": 16.85,
+    "max_workers_per_zone": 8
+  },
+  "feature_weights": {
+    "gas": 28,
+    "permit_overlap": 26,
+    "maintenance": 18,
+    "worker_exposure": 12,
+    "shift_handover": 15,
+    "incident_history": 18
+  },
+  "notes": "Pure-Python baseline trainer. Replace with supervised ML when enough labeled site data is available."
+}

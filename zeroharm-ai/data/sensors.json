@@ -1,1 +1,56 @@
-[]
+[
+  {
+    "sensor_id": "GAS-CO-101",
+    "zone_id": "Z-COB-01",
+    "type": "co_ppm",
+    "value": 72,
+    "unit": "ppm",
+    "status": "warning",
+    "timestamp": "2026-07-03T09:04:00+05:30"
+  },
+  {
+    "sensor_id": "PRS-101",
+    "zone_id": "Z-COB-01",
+    "type": "pressure_kpa",
+    "value": 118.4,
+    "unit": "kPa",
+    "status": "warning",
+    "timestamp": "2026-07-03T09:04:00+05:30"
+  },
+  {
+    "sensor_id": "TEMP-101",
+    "zone_id": "Z-COB-01",
+    "type": "temperature_c",
+    "value": 61,
+    "unit": "C",
+    "status": "normal",
+    "timestamp": "2026-07-03T09:04:00+05:30"
+  },
+  {
+    "sensor_id": "GAS-H2S-204",
+    "zone_id": "Z-TNK-02",
+    "type": "h2s_ppm",
+    "value": 18,
+    "unit": "ppm",
+    "status": "normal",
+    "timestamp": "2026-07-03T09:04:00+05:30"
+  },
+  {
+    "sensor_id": "LEL-204",
+    "zone_id": "Z-TNK-02",
+    "type": "lel_percent",
+    "value": 42,
+    "unit": "%LEL",
+    "status": "warning",
+    "timestamp": "2026-07-03T09:04:00+05:30"
+  },
+  {
+    "sensor_id": "GAS-CO-330",
+    "zone_id": "Z-UTL-03",
+    "type": "co_ppm",
+    "value": 12,
+    "unit": "ppm",
+    "status": "normal",
+    "timestamp": "2026-07-03T09:04:00+05:30"
+  }
+]

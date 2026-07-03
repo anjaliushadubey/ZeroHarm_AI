@@ -1,1 +1,11 @@
-[]
+[
+  {
+    "shift_id": "SHIFT-A-2026-07-03",
+    "area": "Coke Oven and Tank Farm",
+    "supervisor": "R. Menon",
+    "start_time": "2026-07-03T06:00:00+05:30",
+    "end_time": "2026-07-03T14:00:00+05:30",
+    "handover_risk": "elevated",
+    "notes": "Battery 4 pressure trend abnormal since 08:40. Tank 2 ventilation fan under observation."
+  }
+]

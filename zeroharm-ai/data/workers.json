@@ -1,1 +1,42 @@
-[]
+[
+  {
+    "worker_id": "W-1042",
+    "name": "A. Kumar",
+    "role": "Fitter",
+    "zone_id": "Z-COB-01",
+    "shift": "A",
+    "badge_status": "inside_zone",
+    "ppe_compliant": true,
+    "last_seen": "2026-07-03T09:03:30+05:30"
+  },
+  {
+    "worker_id": "W-1179",
+    "name": "S. Das",
+    "role": "Fire Watch",
+    "zone_id": "Z-COB-01",
+    "shift": "A",
+    "badge_status": "inside_zone",
+    "ppe_compliant": true,
+    "last_seen": "2026-07-03T09:03:50+05:30"
+  },
+  {
+    "worker_id": "W-1320",
+    "name": "P. Rao",
+    "role": "Inspector",
+    "zone_id": "Z-TNK-02",
+    "shift": "A",
+    "badge_status": "inside_zone",
+    "ppe_compliant": true,
+    "last_seen": "2026-07-03T09:02:15+05:30"
+  },
+  {
+    "worker_id": "W-1504",
+    "name": "M. Singh",
+    "role": "Panel Operator",
+    "zone_id": "Z-CCR-04",
+    "shift": "A",
+    "badge_status": "control_room",
+    "ppe_compliant": true,
+    "last_seen": "2026-07-03T09:04:10+05:30"
+  }
+]

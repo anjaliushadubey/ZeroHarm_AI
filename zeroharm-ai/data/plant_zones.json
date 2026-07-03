@@ -1,1 +1,50 @@
-[]
+[
+  {
+    "zone_id": "Z-COB-01",
+    "name": "Coke Oven Battery 4",
+    "hazard_class": "red",
+    "area_type": "process",
+    "baseline_risk_score": 32,
+    "x": 12,
+    "y": 18,
+    "width": 24,
+    "height": 18,
+    "evacuation_route": "North muster point via Gate 3"
+  },
+  {
+    "zone_id": "Z-TNK-02",
+    "name": "Tank Farm Block B",
+    "hazard_class": "red",
+    "area_type": "storage",
+    "baseline_risk_score": 28,
+    "x": 48,
+    "y": 20,
+    "width": 22,
+    "height": 20,
+    "evacuation_route": "East muster point via Road 2"
+  },
+  {
+    "zone_id": "Z-UTL-03",
+    "name": "Utilities Boiler House",
+    "hazard_class": "amber",
+    "area_type": "utilities",
+    "baseline_risk_score": 18,
+    "x": 18,
+    "y": 58,
+    "width": 28,
+    "height": 18,
+    "evacuation_route": "South muster point via Service Road"
+  },
+  {
+    "zone_id": "Z-CCR-04",
+    "name": "Central Control Room",
+    "hazard_class": "green",
+    "area_type": "control",
+    "baseline_risk_score": 8,
+    "x": 72,
+    "y": 58,
+    "width": 16,
+    "height": 14,
+    "evacuation_route": "Admin exit corridor"
+  }
+]
