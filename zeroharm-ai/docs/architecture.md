@@ -17,6 +17,11 @@ ZeroHarm AI is a trainable industrial safety intelligence platform foundation fo
 3. The compound risk engine correlates sensor abnormalities, active permits, maintenance state, worker exposure, shift handover, and incident history.
 4. API endpoints expose alerts, heatmap zones, permit recommendations, and emergency playbook steps.
 5. The training endpoint reads labeled historical events from `data/training/safety_events.json` and writes `backend/artifacts/risk_model.json`.
+6. The incident intelligence trainer reads Kaggle accident descriptions from `data/training/kaggle/` and writes `backend/artifacts/incident_intelligence_model.json`.
+7. The CCTV dataset trainer validates local YOLO fire/smoke labels and writes `backend/artifacts/cctv_emergency_model.json`.
+8. The geospatial trainer converts plant zones and operational overlays into `backend/artifacts/geospatial_safety_model.json`.
+9. The equipment anomaly trainer learns a fault classifier from equipment sensor snapshots and writes `backend/artifacts/equipment_anomaly_model.json`.
+10. The equipment time-series trainer builds rolling-window asset features and writes `backend/artifacts/equipment_timeseries_model.json`.
 
 ## Production Path
 
@@ -25,3 +30,8 @@ ZeroHarm AI is a trainable industrial safety intelligence platform foundation fo
 - Replace the baseline trainer with supervised models once enough labeled data is available.
 - Add RAG over incident reports, OISD guidance, Factory Act requirements, and DGMS standards.
 - Add CCTV/video analytics as a separate inference service feeding worker exposure and unsafe-condition events.
+- Train a YOLO fire/smoke detector from the validated CCTV dataset once Ultralytics/PyTorch is added.
+- Replace the lightweight incident text classifier with a larger model once more labeled site incidents are available.
+- Replace normalized demo coordinates with CAD/GIS plant layouts or indoor positioning coordinates.
+- Replace the baseline equipment classifier with gradient boosting or time-series anomaly detection when real maintenance history is available.
+- Feed real timestamped asset history into `data/training/equipment_history/equipment_history.csv` to model failure lead time and maintenance urgency.

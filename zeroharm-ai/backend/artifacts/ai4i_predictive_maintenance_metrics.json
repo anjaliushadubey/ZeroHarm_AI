@@ -1,0 +1,168 @@
+{
+  "trained": true,
+  "model": "ai4i_predictive_maintenance",
+  "selected_model": "logistic_regression",
+  "artifact_path": "C:\\ZeroHarm_AI\\zeroharm-ai\\backend\\artifacts\\ai4i_predictive_maintenance_model.joblib",
+  "metrics_path": "C:\\ZeroHarm_AI\\zeroharm-ai\\backend\\artifacts\\ai4i_predictive_maintenance_metrics.json",
+  "dataset_profile": {
+    "shape": [
+      10000,
+      14
+    ],
+    "columns": [
+      "UDI",
+      "Product ID",
+      "Type",
+      "Air temperature [K]",
+      "Process temperature [K]",
+      "Rotational speed [rpm]",
+      "Torque [Nm]",
+      "Tool wear [min]",
+      "Machine failure",
+      "TWF",
+      "HDF",
+      "PWF",
+      "OSF",
+      "RNF"
+    ],
+    "missing_values": {
+      "UDI": 0,
+      "Product ID": 0,
+      "Type": 0,
+      "Air temperature [K]": 0,
+      "Process temperature [K]": 0,
+      "Rotational speed [rpm]": 0,
+      "Torque [Nm]": 0,
+      "Tool wear [min]": 0,
+      "Machine failure": 0,
+      "TWF": 0,
+      "HDF": 0,
+      "PWF": 0,
+      "OSF": 0,
+      "RNF": 0
+    },
+    "target_distribution": {
+      "0": 9661,
+      "1": 339
+    },
+    "used_features": [
+      "Type",
+      "Air temperature [K]",
+      "Process temperature [K]",
+      "Rotational speed [rpm]",
+      "Torque [Nm]",
+      "Tool wear [min]"
+    ],
+    "ignored_columns": [
+      "UDI",
+      "Product ID",
+      "TWF",
+      "HDF",
+      "PWF",
+      "OSF",
+      "RNF"
+    ],
+    "leakage_columns_excluded": [
+      "TWF",
+      "HDF",
+      "PWF",
+      "OSF",
+      "RNF"
+    ]
+  },
+  "train_records": 8000,
+  "test_records": 2000,
+  "selection_rule": "highest failure-class recall, then f1, then precision",
+  "metrics": {
+    "logistic_regression": {
+      "model_name": "logistic_regression",
+      "accuracy": 0.827,
+      "precision": 0.1436,
+      "recall": 0.8235,
+      "f1": 0.2445,
+      "confusion_matrix": [
+        [
+          1598,
+          334
+        ],
+        [
+          12,
+          56
+        ]
+      ],
+      "classification_report": {
+        "0": {
+          "precision": 0.9925465838509316,
+          "recall": 0.8271221532091098,
+          "f1-score": 0.9023150762281197,
+          "support": 1932.0
+        },
+        "1": {
+          "precision": 0.14358974358974358,
+          "recall": 0.8235294117647058,
+          "f1-score": 0.2445414847161572,
+          "support": 68.0
+        },
+        "accuracy": 0.827,
+        "macro avg": {
+          "precision": 0.5680681637203376,
+          "recall": 0.8253257824869078,
+          "f1-score": 0.5734282804721385,
+          "support": 2000.0
+        },
+        "weighted avg": {
+          "precision": 0.9636820512820512,
+          "recall": 0.827,
+          "f1-score": 0.879950774116713,
+          "support": 2000.0
+        }
+      },
+      "mean_failure_probability": 0.2674
+    },
+    "random_forest": {
+      "model_name": "random_forest",
+      "accuracy": 0.9795,
+      "precision": 0.9091,
+      "recall": 0.4412,
+      "f1": 0.5941,
+      "confusion_matrix": [
+        [
+          1929,
+          3
+        ],
+        [
+          38,
+          30
+        ]
+      ],
+      "classification_report": {
+        "0": {
+          "precision": 0.9806812404677173,
+          "recall": 0.9984472049689441,
+          "f1-score": 0.9894844832008207,
+          "support": 1932.0
+        },
+        "1": {
+          "precision": 0.9090909090909091,
+          "recall": 0.4411764705882353,
+          "f1-score": 0.594059405940594,
+          "support": 68.0
+        },
+        "accuracy": 0.9795,
+        "macro avg": {
+          "precision": 0.9448860747793132,
+          "recall": 0.7198118377785897,
+          "f1-score": 0.7917719445707074,
+          "support": 2000.0
+        },
+        "weighted avg": {
+          "precision": 0.9782471692009058,
+          "recall": 0.9795,
+          "f1-score": 0.976040030573973,
+          "support": 2000.0
+        }
+      },
+      "mean_failure_probability": 0.029
+    }
+  }
+}

@@ -1,0 +1,4 @@
+permit_id,zone_id,equipment_id,permit_type,start_time,end_time,status,contractor,gas_test_required,isolation_required
+PTW-1029,ZONE_B,PIPE-B-14,hot_work,2026-07-07T10:05:00,2026-07-07T12:05:00,active,Welding Team A,True,True
+PTW-1030,ZONE_C,TANK-07,confined_space,2026-07-07T09:45:00,2026-07-07T11:45:00,active,Inspection Team,True,True
+PTW-1031,ZONE_D,PANEL-02,electrical,2026-07-07T09:30:00,2026-07-07T13:00:00,active,Electrical Team,False,True

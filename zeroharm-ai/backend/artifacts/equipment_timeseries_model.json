@@ -1,0 +1,309 @@
+{
+  "model_type": "rolling_window_predictive_maintenance_classifier",
+  "source_mode": "derived_demo_history_from_snapshot_dataset",
+  "source_file": "C:\\ZeroHarm_AI\\zeroharm-ai\\data\\training\\equipment_anomaly\\equipment_anomaly_data.csv",
+  "source_records": 7672,
+  "training_windows": 6952,
+  "window_size": 6,
+  "horizon_hours": 24,
+  "target": "failure_within_24h",
+  "evaluation": {
+    "accuracy": 0.8066,
+    "recall_failure": 1.0,
+    "test_windows": 1391
+  },
+  "model": {
+    "class_priors": {
+      "0": 0.1930379746835443,
+      "1": 0.8069620253164557
+    },
+    "class_counts": {
+      "0": 1342,
+      "1": 5610
+    },
+    "numeric_features": [
+      "humidity_current",
+      "humidity_delta",
+      "humidity_max",
+      "humidity_mean",
+      "humidity_slope",
+      "humidity_std",
+      "pressure_current",
+      "pressure_delta",
+      "pressure_max",
+      "pressure_mean",
+      "pressure_slope",
+      "pressure_std",
+      "temperature_current",
+      "temperature_delta",
+      "temperature_max",
+      "temperature_mean",
+      "temperature_slope",
+      "temperature_std",
+      "vibration_current",
+      "vibration_delta",
+      "vibration_max",
+      "vibration_mean",
+      "vibration_slope",
+      "vibration_std"
+    ],
+    "categorical_features": [
+      "equipment",
+      "location"
+    ],
+    "numeric_stats": {
+      "0": {
+        "humidity_current": {
+          "mean": 50.55069655960546,
+          "std": 11.666103417907156
+        },
+        "humidity_delta": {
+          "mean": 0.24000034717334226,
+          "std": 16.182872252795715
+        },
+        "humidity_max": {
+          "mean": 65.17105226773599,
+          "std": 8.711613747949288
+        },
+        "humidity_mean": {
+          "mean": 50.47707593498049,
+          "std": 4.765868557708382
+        },
+        "humidity_slope": {
+          "mean": 0.04800006943466845,
+          "std": 3.2365744505591434
+        },
+        "humidity_std": {
+          "mean": 9.88263726864514,
+          "std": 3.6103552824674012
+        },
+        "pressure_current": {
+          "mean": 35.41662907589886,
+          "std": 10.202339219166145
+        },
+        "pressure_delta": {
+          "mean": -0.1720991728339962,
+          "std": 14.161117582165364
+        },
+        "pressure_max": {
+          "mean": 48.84474236292881,
+          "std": 10.212695861015296
+        },
+        "pressure_mean": {
+          "mean": 35.519552852121414,
+          "std": 4.168625868590806
+        },
+        "pressure_slope": {
+          "mean": -0.034419834566799236,
+          "std": 2.832223516433073
+        },
+        "pressure_std": {
+          "mean": 8.491953658564503,
+          "std": 3.6940840974338833
+        },
+        "temperature_current": {
+          "mean": 70.76443642240447,
+          "std": 15.895875494693373
+        },
+        "temperature_delta": {
+          "mean": -0.2400978966337578,
+          "std": 22.01344845004387
+        },
+        "temperature_max": {
+          "mean": 89.70231807621656,
+          "std": 17.86327258957174
+        },
+        "temperature_mean": {
+          "mean": 70.69594349681196,
+          "std": 6.223030409193442
+        },
+        "temperature_slope": {
+          "mean": -0.04801957932675156,
+          "std": 4.402689690008774
+        },
+        "temperature_std": {
+          "mean": 12.208556352828579,
+          "std": 6.859353578626436
+        },
+        "vibration_current": {
+          "mean": 1.614615137317159,
+          "std": 0.7107886240428891
+        },
+        "vibration_delta": {
+          "mean": 0.006309204586382534,
+          "std": 1.0058580231186793
+        },
+        "vibration_max": {
+          "mean": 2.5315663509170294,
+          "std": 0.8721339649623391
+        },
+        "vibration_mean": {
+          "mean": 1.614520782169117,
+          "std": 0.2884119792022667
+        },
+        "vibration_slope": {
+          "mean": 0.0012618409172765067,
+          "std": 0.20117160462373587
+        },
+        "vibration_std": {
+          "mean": 0.5633352408940827,
+          "std": 0.3060130678522345
+        }
+      },
+      "1": {
+        "humidity_current": {
+          "mean": 49.85719977472732,
+          "std": 11.799863533224375
+        },
+        "humidity_delta": {
+          "mean": -0.03703249118333318,
+          "std": 16.67512963105727
+        },
+        "humidity_max": {
+          "mean": 64.86874517304608,
+          "std": 8.462240320428332
+        },
+        "humidity_mean": {
+          "mean": 49.88159709834735,
+          "std": 4.712275130689598
+        },
+        "humidity_slope": {
+          "mean": -0.007406498236666633,
+          "std": 3.335025926211454
+        },
+        "humidity_std": {
+          "mean": 10.190141772706196,
+          "std": 3.7301293713642107
+        },
+        "pressure_current": {
+          "mean": 35.75099781866152,
+          "std": 10.384533325186787
+        },
+        "pressure_delta": {
+          "mean": -0.02960956451993562,
+          "std": 14.583377605166284
+        },
+        "pressure_max": {
+          "mean": 49.40576289819902,
+          "std": 10.240767193627695
+        },
+        "pressure_mean": {
+          "mean": 35.76648303037878,
+          "std": 4.309670494768734
+        },
+        "pressure_slope": {
+          "mean": -0.0059219129039871235,
+          "std": 2.9166755210332567
+        },
+        "pressure_std": {
+          "mean": 8.75421203926407,
+          "std": 3.6214277957927106
+        },
+        "temperature_current": {
+          "mean": 71.02633121028497,
+          "std": 16.17591357461053
+        },
+        "temperature_delta": {
+          "mean": 0.001064800439392123,
+          "std": 22.98608185165946
+        },
+        "temperature_max": {
+          "mean": 91.60725293892537,
+          "std": 19.01321725386169
+        },
+        "temperature_mean": {
+          "mean": 71.02952726859549,
+          "std": 6.61651682450524
+        },
+        "temperature_slope": {
+          "mean": 0.00021296008787842984,
+          "std": 4.597216370331892
+        },
+        "temperature_std": {
+          "mean": 12.997167595052211,
+          "std": 7.171364673278414
+        },
+        "vibration_current": {
+          "mean": 1.6104259712032354,
+          "std": 0.7272479769989474
+        },
+        "vibration_delta": {
+          "mean": 0.0026144824439401737,
+          "std": 1.0393172503864982
+        },
+        "vibration_max": {
+          "mean": 2.593616574991099,
+          "std": 0.864793756353567
+        },
+        "vibration_mean": {
+          "mean": 1.6076596690037541,
+          "std": 0.2968946769294627
+        },
+        "vibration_slope": {
+          "mean": 0.0005228964887880346,
+          "std": 0.20786345007729964
+        },
+        "vibration_std": {
+          "mean": 0.5943780689274518,
+          "std": 0.2996271503086079
+        }
+      }
+    },
+    "categorical_counts": {
+      "0": {
+        "equipment": {
+          "Turbine": 356,
+          "Compressor": 471,
+          "Pump": 515
+        },
+        "location": {
+          "Atlanta": 366,
+          "Chicago": 176,
+          "San Francisco": 261,
+          "New York": 258,
+          "Houston": 281
+        }
+      },
+      "1": {
+        "equipment": {
+          "Turbine": 1969,
+          "Compressor": 1862,
+          "Pump": 1779
+        },
+        "location": {
+          "Atlanta": 1054,
+          "Chicago": 1233,
+          "San Francisco": 1076,
+          "New York": 1124,
+          "Houston": 1123
+        }
+      }
+    },
+    "categorical_values": {
+      "equipment": [
+        "Compressor",
+        "Pump",
+        "Turbine"
+      ],
+      "location": [
+        "Atlanta",
+        "Chicago",
+        "Houston",
+        "New York",
+        "San Francisco"
+      ]
+    }
+  },
+  "required_real_history_schema": [
+    "timestamp",
+    "equipment_id",
+    "equipment",
+    "location",
+    "temperature",
+    "pressure",
+    "vibration",
+    "humidity",
+    "failure_within_24h"
+  ],
+  "notes": "Uses rolling-window trend features. If data/training/equipment_history/equipment_history.csv exists, it trains from actual asset history; otherwise it builds a deterministic demo history from the anomaly dataset."
+}

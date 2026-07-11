@@ -1,0 +1,3 @@
+timestamp,shift_id,operator,zone_id,note,unresolved_risk
+2026-07-07T10:12:00,A,Operator Rao,ZONE_B,"Slight gas smell noticed near coke oven battery, monitor during hot work.",True
+2026-07-07T09:55:00,A,Operator Sen,ZONE_C,Tank entry requires repeat oxygen check.,True

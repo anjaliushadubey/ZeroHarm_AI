@@ -1,0 +1,4 @@
+equipment_id,zone_id,equipment_type,health_score,status,last_maintenance,remarks
+FAN-22,ZONE_B,ventilation_fan,38,under_maintenance,2026-07-01,Bearing vibration high; airflow below design.
+PUMP-11,ZONE_A,pump,88,normal,2026-06-22,Normal operating condition.
+VALVE-07,ZONE_C,valve,58,abnormal,2026-06-28,Minor actuator lag observed.

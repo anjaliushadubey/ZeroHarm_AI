@@ -1,0 +1,31 @@
+equipment_id,equipment_name,equipment_type,zone_id,criticality,status,last_maintenance_date,next_maintenance_due,health_score,related_sensors
+FAN-22,Coke Oven Ventilation Fan,ventilation_fan,ZONE_B,critical,under_maintenance,2026-07-01,2026-07-08,38,CO-B-01;LEL-B-01;VIB-FAN-22
+PIPE-B-14,Coke Oven Gas Line,process_pipe,ZONE_B,high,active,2026-06-20,2026-08-01,72,CO-B-01
+TANK-07,Storage Tank 07,tank,ZONE_C,high,inspection_due,2026-06-18,2026-07-09,58,OXY-C-01
+EQ-001,Pump 001,pump,ZONE_A,low,watch,2026-06-01,2026-07-08,91,S-ZONE_A-01
+EQ-002,Compressor 002,compressor,ZONE_B,medium,normal,2026-06-02,2026-07-09,90,S-ZONE_B-02
+EQ-003,Motor 003,motor,ZONE_C,high,normal,2026-06-03,2026-07-10,89,S-ZONE_C-03
+EQ-004,Panel 004,panel,ZONE_D,low,normal,2026-06-04,2026-07-11,88,S-ZONE_D-04
+EQ-005,Valve 005,valve,ZONE_E,medium,normal,2026-06-05,2026-07-12,87,S-ZONE_E-05
+EQ-006,Fan 006,fan,ZONE_A,high,normal,2026-06-06,2026-07-13,86,S-ZONE_A-06
+EQ-007,Pump 007,pump,ZONE_B,low,normal,2026-06-07,2026-07-14,85,S-ZONE_B-07
+EQ-008,Compressor 008,compressor,ZONE_C,medium,watch,2026-06-08,2026-07-15,84,S-ZONE_C-08
+EQ-009,Motor 009,motor,ZONE_D,high,normal,2026-06-09,2026-07-16,83,S-ZONE_D-09
+EQ-010,Panel 010,panel,ZONE_E,low,normal,2026-06-10,2026-07-17,82,S-ZONE_E-10
+EQ-011,Valve 011,valve,ZONE_A,medium,normal,2026-06-11,2026-07-18,81,S-ZONE_A-11
+EQ-012,Fan 012,fan,ZONE_B,high,normal,2026-06-12,2026-07-19,80,S-ZONE_B-12
+EQ-013,Pump 013,pump,ZONE_C,low,normal,2026-06-13,2026-07-20,79,S-ZONE_C-13
+EQ-014,Compressor 014,compressor,ZONE_D,medium,normal,2026-06-14,2026-07-21,78,S-ZONE_D-14
+EQ-015,Motor 015,motor,ZONE_E,high,watch,2026-06-15,2026-07-22,77,S-ZONE_E-15
+EQ-016,Panel 016,panel,ZONE_A,low,normal,2026-06-16,2026-07-23,76,S-ZONE_A-16
+EQ-017,Valve 017,valve,ZONE_B,medium,normal,2026-06-17,2026-07-24,75,S-ZONE_B-17
+EQ-018,Fan 018,fan,ZONE_C,high,normal,2026-06-18,2026-07-25,74,S-ZONE_C-18
+EQ-019,Pump 019,pump,ZONE_D,low,normal,2026-06-19,2026-07-26,73,S-ZONE_D-19
+EQ-020,Compressor 020,compressor,ZONE_E,medium,normal,2026-06-20,2026-07-27,72,S-ZONE_E-20
+EQ-021,Motor 021,motor,ZONE_A,high,normal,2026-06-21,2026-07-08,71,S-ZONE_A-21
+EQ-022,Panel 022,panel,ZONE_B,low,watch,2026-06-22,2026-07-09,70,S-ZONE_B-22
+EQ-023,Valve 023,valve,ZONE_C,medium,normal,2026-06-23,2026-07-10,69,S-ZONE_C-23
+EQ-024,Fan 024,fan,ZONE_D,high,normal,2026-06-24,2026-07-11,68,S-ZONE_D-24
+EQ-025,Pump 025,pump,ZONE_E,low,normal,2026-06-25,2026-07-12,67,S-ZONE_E-25
+EQ-026,Compressor 026,compressor,ZONE_A,medium,normal,2026-06-01,2026-07-13,66,S-ZONE_A-26
+EQ-027,Motor 027,motor,ZONE_B,high,normal,2026-06-02,2026-07-14,65,S-ZONE_B-27

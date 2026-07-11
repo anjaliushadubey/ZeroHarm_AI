@@ -1,0 +1,5 @@
+timestamp,worker_id,role,zone_id,x,y,ppe_status
+2026-07-07T10:10:00,W-201,welder,ZONE_B,34,12,no_helmet
+2026-07-07T10:10:00,W-202,fire_watch,ZONE_B,38,16,ok
+2026-07-07T10:06:00,W-301,inspector,ZONE_C,68,10,ok
+2026-07-07T10:03:00,W-101,technician,ZONE_A,8,6,ok

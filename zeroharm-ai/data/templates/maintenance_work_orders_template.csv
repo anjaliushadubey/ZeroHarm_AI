@@ -1,0 +1,3 @@
+work_order_id,equipment_id,zone_id,work_type,status,priority,assigned_team,start_time,expected_end_time,remarks,isolation_required,permit_id
+WO-7781,FAN-22,ZONE_B,ventilation_repair,under_maintenance,high,Mechanical Reliability,2026-07-07T10:07:00,2026-07-07T13:00:00,Bearing vibration high; airflow below design.,True,PTW-1029
+WO-7782,TANK-07,ZONE_C,inspection,open,medium,Inspection,2026-07-07T09:40:00,2026-07-07T12:00:00,Tank entry support.,True,PTW-1030

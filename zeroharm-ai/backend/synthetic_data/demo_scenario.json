@@ -1,0 +1,24 @@
+{
+  "scenario_name": "Coke Oven Compound Risk",
+  "timeline": [
+    "10:00 - CO starts rising in ZONE_B",
+    "10:05 - Hot work permit PTW-1029 active in ZONE_B",
+    "10:07 - Ventilation fan FAN-22 under maintenance",
+    "10:10 - CCTV detects 2 workers in ZONE_B",
+    "10:11 - PPE violation no_helmet detected",
+    "10:12 - Shift note mentions gas smell",
+    "10:13 - SafeTwin AI marks ZONE_B critical"
+  ],
+  "expected_output": {
+    "zone_id": "ZONE_B",
+    "severity": "critical",
+    "compound_risk_score": 0.94,
+    "recommended_action": [
+      "Pause hot work permit PTW-1029",
+      "Evacuate workers from Zone B",
+      "Notify safety officer",
+      "Inspect ventilation fan FAN-22",
+      "Continue gas monitoring"
+    ]
+  }
+}

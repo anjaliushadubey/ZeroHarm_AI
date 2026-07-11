@@ -1,0 +1,112 @@
+{
+  "model_type": "gaussian_naive_bayes_equipment_fault_classifier",
+  "source_file": "C:\\ZeroHarm_AI\\zeroharm-ai\\data\\training\\equipment_anomaly\\equipment_anomaly_data.csv",
+  "source_records": 7672,
+  "features": [
+    "temperature",
+    "pressure",
+    "vibration",
+    "humidity",
+    "equipment",
+    "location"
+  ],
+  "target": "faulty",
+  "evaluation": {
+    "accuracy": 0.9824,
+    "recall_faulty": 0.8834,
+    "test_records": 1535
+  },
+  "model": {
+    "class_priors": {
+      "0": 0.9000260688216892,
+      "1": 0.09997393117831074
+    },
+    "class_counts": {
+      "0": 6905,
+      "1": 767
+    },
+    "numeric_stats": {
+      "0": {
+        "temperature": {
+          "mean": 69.92748359826595,
+          "std": 10.01135158429588
+        },
+        "pressure": {
+          "mean": 35.03818093800006,
+          "std": 8.009651604355353
+        },
+        "vibration": {
+          "mean": 1.507062054511048,
+          "std": 0.5028542583163421
+        },
+        "humidity": {
+          "mean": 49.96664532589514,
+          "std": 9.864649090160853
+        }
+      },
+      "1": {
+        "temperature": {
+          "mean": 79.8800236901029,
+          "std": 40.41416988834273
+        },
+        "pressure": {
+          "mean": 42.0386793849494,
+          "std": 21.360003518326117
+        },
+        "vibration": {
+          "mean": 2.5548066175866935,
+          "std": 1.4297723161433262
+        },
+        "humidity": {
+          "mean": 50.466058077165485,
+          "std": 22.937067626119635
+        }
+      }
+    },
+    "categorical_counts": {
+      "0": {
+        "equipment": {
+          "Turbine": 2307,
+          "Compressor": 2316,
+          "Pump": 2282
+        },
+        "location": {
+          "Atlanta": 1423,
+          "Chicago": 1393,
+          "San Francisco": 1311,
+          "New York": 1383,
+          "Houston": 1395
+        }
+      },
+      "1": {
+        "equipment": {
+          "Compressor": 257,
+          "Turbine": 258,
+          "Pump": 252
+        },
+        "location": {
+          "New York": 143,
+          "San Francisco": 170,
+          "Atlanta": 141,
+          "Houston": 153,
+          "Chicago": 160
+        }
+      }
+    },
+    "categorical_values": {
+      "equipment": [
+        "Compressor",
+        "Pump",
+        "Turbine"
+      ],
+      "location": [
+        "Atlanta",
+        "Chicago",
+        "Houston",
+        "New York",
+        "San Francisco"
+      ]
+    }
+  },
+  "notes": "Dependency-free baseline for equipment fault probability from sensor and equipment context."
+}

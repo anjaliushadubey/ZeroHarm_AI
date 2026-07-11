@@ -1,0 +1,3 @@
+equipment_id,equipment_name,equipment_type,zone_id,criticality,status,last_maintenance_date,next_maintenance_due,health_score,related_sensors
+FAN-22,Coke Oven Ventilation Fan,ventilation_fan,ZONE_B,critical,under_maintenance,2026-07-01,2026-07-08,38,CO-B-01;LEL-B-01
+TANK-07,Storage Tank 07,tank,ZONE_C,high,inspection_due,2026-06-18,2026-07-09,58,OXY-C-01

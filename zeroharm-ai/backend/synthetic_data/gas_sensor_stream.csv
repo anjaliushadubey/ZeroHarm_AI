@@ -1,0 +1,15 @@
+timestamp,zone_id,sensor_id,sensor_type,gas_type,value,threshold,trend,status,gas_risk_score
+2026-07-07T10:00:00,ZONE_B,CO-B-01,CO,CO,30,50,rising,below_threshold_rising,0.44
+2026-07-07T10:00:00,ZONE_B,LEL-B-01,LEL,LEL,5,20,rising,below_threshold_rising,0.4
+2026-07-07T10:03:00,ZONE_B,CO-B-01,CO,CO,35,50,rising,below_threshold_rising,0.52
+2026-07-07T10:03:00,ZONE_B,LEL-B-01,LEL,LEL,8,20,rising,below_threshold_rising,0.48
+2026-07-07T10:06:00,ZONE_B,CO-B-01,CO,CO,40,50,rising,below_threshold_rising,0.59
+2026-07-07T10:06:00,ZONE_B,LEL-B-01,LEL,LEL,12,20,rising,below_threshold_rising,0.56
+2026-07-07T10:09:00,ZONE_B,CO-B-01,CO,CO,44,50,rising,below_threshold_rising,0.67
+2026-07-07T10:09:00,ZONE_B,LEL-B-01,LEL,LEL,15,20,rising,below_threshold_rising,0.63
+2026-07-07T10:10:00,ZONE_B,CO-B-01,CO,CO,48,50,rising,below_threshold_rising,0.69
+2026-07-07T10:10:00,ZONE_B,LEL-B-01,LEL,LEL,18,20,rising,below_threshold_rising,0.66
+2026-07-07T10:10:00,ZONE_C,OXY-C-01,oxygen,O2,19.1,19.5,dropping,watch,0.48
+2026-07-07T10:10:00,ZONE_A,GAS-A-01,VOC,normal,3.0,25,stable,normal,0.08
+2026-07-07T10:10:00,ZONE_D,GAS-D-01,VOC,normal,4.2,25,stable,normal,0.09
+2026-07-07T10:10:00,ZONE_E,GAS-E-01,VOC,normal,2.1,25,stable,normal,0.05

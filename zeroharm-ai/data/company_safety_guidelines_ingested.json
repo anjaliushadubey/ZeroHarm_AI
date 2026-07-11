@@ -1,0 +1,33 @@
+{
+  "source_file": "company_safety_guidelines.pdf",
+  "ingested_at": "2026-07-06",
+  "status": "starter_ingestion_placeholder",
+  "note": "Replace these chunks with parsed company guideline PDF text before production use.",
+  "chunks": [
+    {
+      "id": "guideline-hot-work-01",
+      "section": "Hot Work Permit Controls",
+      "text": "Hot work may continue only when the permit is active, gas testing is current, ventilation is available, fire watch is assigned, and LEL remains below the company stop-work threshold."
+    },
+    {
+      "id": "guideline-gas-02",
+      "section": "Gas Detection and Stop Work",
+      "text": "Any rising methane, CO, H2S, or oxygen deviation requires immediate area supervisor review. Critical alarms require evacuation, isolation of ignition sources, and repeat testing before work resumes."
+    },
+    {
+      "id": "guideline-confined-03",
+      "section": "Confined Space Entry",
+      "text": "Confined space entry requires isolation, atmospheric testing, attendant assignment, continuous monitoring, rescue readiness, and permit authorization from the area owner."
+    },
+    {
+      "id": "guideline-emergency-04",
+      "section": "Emergency Response",
+      "text": "For a suspected methane leak, stop work, raise the alarm, evacuate through the mapped route, isolate electrical and hot work sources, cordon the zone, and dispatch the gas testing team."
+    },
+    {
+      "id": "guideline-maintenance-05",
+      "section": "Maintenance and Isolation",
+      "text": "Equipment showing abnormal vibration, temperature, pressure, or predicted failure risk must be isolated or derated until maintenance verifies condition and records corrective action."
+    }
+  ]
+}

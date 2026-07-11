@@ -1,0 +1,29 @@
+{
+  "model_type": "yolo_dataset_manifest",
+  "task": "cctv_fire_smoke_emergency_detection",
+  "dataset_path": "C:\\ZeroHarm_AI\\zeroharm-ai\\data\\training\\cctv_fire_smoke\\CCTV_Fire_Smoke_Emergency_Detection_Dataset",
+  "data_yaml": "C:\\ZeroHarm_AI\\zeroharm-ai\\data\\training\\cctv_fire_smoke\\CCTV_Fire_Smoke_Emergency_Detection_Dataset\\zeroharm_data.yaml",
+  "image_count": 240,
+  "label_count": 239,
+  "box_count": 262,
+  "classes": {
+    "fire": 121,
+    "smoke": 141
+  },
+  "validation_problems": [],
+  "ready_for_yolo_training": true,
+  "detector": {
+    "trained": true,
+    "best_weights_path": "C:\\ZeroHarm_AI\\zeroharm-ai\\backend\\runs\\cctv\\fire_smoke_yolov8n\\weights\\best.pt",
+    "results_csv": "C:\\ZeroHarm_AI\\zeroharm-ai\\backend\\runs\\cctv\\fire_smoke_yolov8n\\results.csv",
+    "metrics": {
+      "epoch": 30.0,
+      "precision": 0.9084,
+      "recall": 0.9281,
+      "map50": 0.9395,
+      "map50_95": 0.5533
+    }
+  },
+  "recommended_training_command": "yolo detect train data=data/training/cctv_fire_smoke/CCTV_Fire_Smoke_Emergency_Detection_Dataset/zeroharm_data.yaml model=yolov8n.pt epochs=30 imgsz=416 batch=4 device=cpu",
+  "notes": "This artifact validates the CCTV fire/smoke YOLO dataset and links to trained detector weights when available."
+}

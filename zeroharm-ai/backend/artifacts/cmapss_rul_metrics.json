@@ -1,0 +1,103 @@
+{
+  "trained": true,
+  "model": "cmapss_rul",
+  "dataset_used": "train_FD001.txt",
+  "train_rows": 16504,
+  "test_rows": 4127,
+  "feature_count": 25,
+  "selected_model": "random_forest",
+  "model_results": {
+    "random_forest": {
+      "model_name": "random_forest",
+      "mae": 10.9432,
+      "rmse": 16.1357,
+      "r2": 0.8465
+    },
+    "gradient_boosting": {
+      "model_name": "gradient_boosting",
+      "mae": 11.1413,
+      "rmse": 16.1876,
+      "r2": 0.8455
+    }
+  },
+  "target_type": "remaining_useful_life_cycles",
+  "artifact_path": "C:\\ZeroHarm_AI\\zeroharm-ai\\backend\\artifacts\\cmapss_rul_model.joblib",
+  "metrics_path": "C:\\ZeroHarm_AI\\zeroharm-ai\\backend\\artifacts\\cmapss_rul_metrics.json",
+  "dataset_profile": {
+    "dataset_used": "train_FD001.txt",
+    "shape": [
+      20631,
+      28
+    ],
+    "unit_count": 100,
+    "min_cycle": 1,
+    "max_cycle": 362,
+    "target_min": 0.0,
+    "target_max": 125.0,
+    "target_mean": 86.8293,
+    "missing_values": {
+      "unit_number": 0,
+      "time_in_cycles": 0,
+      "operational_setting_1": 0,
+      "operational_setting_2": 0,
+      "operational_setting_3": 0,
+      "sensor_1": 0,
+      "sensor_2": 0,
+      "sensor_3": 0,
+      "sensor_4": 0,
+      "sensor_5": 0,
+      "sensor_6": 0,
+      "sensor_7": 0,
+      "sensor_8": 0,
+      "sensor_9": 0,
+      "sensor_10": 0,
+      "sensor_11": 0,
+      "sensor_12": 0,
+      "sensor_13": 0,
+      "sensor_14": 0,
+      "sensor_15": 0,
+      "sensor_16": 0,
+      "sensor_17": 0,
+      "sensor_18": 0,
+      "sensor_19": 0,
+      "sensor_20": 0,
+      "sensor_21": 0,
+      "rul": 0,
+      "capped_rul": 0
+    },
+    "feature_columns": [
+      "time_in_cycles",
+      "operational_setting_1",
+      "operational_setting_2",
+      "operational_setting_3",
+      "sensor_1",
+      "sensor_2",
+      "sensor_3",
+      "sensor_4",
+      "sensor_5",
+      "sensor_6",
+      "sensor_7",
+      "sensor_8",
+      "sensor_9",
+      "sensor_10",
+      "sensor_11",
+      "sensor_12",
+      "sensor_13",
+      "sensor_14",
+      "sensor_15",
+      "sensor_16",
+      "sensor_17",
+      "sensor_18",
+      "sensor_19",
+      "sensor_20",
+      "sensor_21"
+    ],
+    "excluded_columns": [
+      "unit_number",
+      "rul",
+      "capped_rul"
+    ]
+  },
+  "selection_rule": "lowest RMSE, then MAE, then highest R2",
+  "notes": "CMAPSS is a regression RUL model. It estimates remaining useful life cycles, which can be translated into maintenance urgency but is not a direct safety-risk classifier."
+}

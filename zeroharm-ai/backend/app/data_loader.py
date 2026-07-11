@@ -31,7 +31,7 @@ def load_dataset() -> dict[str, list[dict[str, Any]]]:
     }
 
 
-def write_json_file(path: Path, payload: dict[str, Any]) -> None:
+def write_json_file(path: Path, payload: dict[str, Any] | list[dict[str, Any]]) -> None:
     path.parent.mkdir(parents=True, exist_ok=True)
     with path.open("w", encoding="utf-8") as file:
         json.dump(payload, file, indent=2)

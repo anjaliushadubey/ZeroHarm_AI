@@ -1,0 +1,177 @@
+[
+  {
+    "zone_id": "ZONE_A",
+    "zone_name": "Utility Zone",
+    "zone_type": "utility",
+    "hazard_level": "low",
+    "coordinates": [
+      [
+        0,
+        0
+      ],
+      [
+        20,
+        0
+      ],
+      [
+        20,
+        18
+      ],
+      [
+        0,
+        18
+      ]
+    ],
+    "nearby_equipment": [
+      "PUMP-11",
+      "COMP-08"
+    ],
+    "escape_route": "Route A to Muster Point",
+    "muster_point": "ZONE_E",
+    "max_occupancy": 12,
+    "gas_hazard": false,
+    "hot_work_allowed": true,
+    "confined_space": false,
+    "notes": "Normal utility services area."
+  },
+  {
+    "zone_id": "ZONE_B",
+    "zone_name": "Coke Oven Battery Area",
+    "zone_type": "hazardous_process",
+    "hazard_level": "critical",
+    "coordinates": [
+      [
+        25,
+        0
+      ],
+      [
+        55,
+        0
+      ],
+      [
+        55,
+        28
+      ],
+      [
+        25,
+        28
+      ]
+    ],
+    "nearby_equipment": [
+      "FAN-22",
+      "PIPE-B-14",
+      "CO-B-01",
+      "LEL-B-01"
+    ],
+    "escape_route": "North exit to Muster Point",
+    "muster_point": "ZONE_E",
+    "max_occupancy": 8,
+    "gas_hazard": true,
+    "hot_work_allowed": true,
+    "confined_space": false,
+    "notes": "Coke oven gas and hot work controls required."
+  },
+  {
+    "zone_id": "ZONE_C",
+    "zone_name": "Storage Tank Confined Space",
+    "zone_type": "confined_space",
+    "hazard_level": "high",
+    "coordinates": [
+      [
+        60,
+        0
+      ],
+      [
+        88,
+        0
+      ],
+      [
+        88,
+        26
+      ],
+      [
+        60,
+        26
+      ]
+    ],
+    "nearby_equipment": [
+      "TANK-07",
+      "OXY-C-01",
+      "VALVE-07"
+    ],
+    "escape_route": "East stairway to Muster Point",
+    "muster_point": "ZONE_E",
+    "max_occupancy": 4,
+    "gas_hazard": true,
+    "hot_work_allowed": false,
+    "confined_space": true,
+    "notes": "Oxygen and rescue checks required."
+  },
+  {
+    "zone_id": "ZONE_D",
+    "zone_name": "Maintenance Workshop",
+    "zone_type": "workshop",
+    "hazard_level": "medium",
+    "coordinates": [
+      [
+        0,
+        36
+      ],
+      [
+        32,
+        36
+      ],
+      [
+        32,
+        62
+      ],
+      [
+        0,
+        62
+      ]
+    ],
+    "nearby_equipment": [
+      "PANEL-02",
+      "BENCH-04"
+    ],
+    "escape_route": "South gate to Muster Point",
+    "muster_point": "ZONE_E",
+    "max_occupancy": 20,
+    "gas_hazard": false,
+    "hot_work_allowed": true,
+    "confined_space": false,
+    "notes": "Normal maintenance activities."
+  },
+  {
+    "zone_id": "ZONE_E",
+    "zone_name": "Muster Point",
+    "zone_type": "safe_assembly",
+    "hazard_level": "low",
+    "coordinates": [
+      [
+        60,
+        40
+      ],
+      [
+        90,
+        40
+      ],
+      [
+        90,
+        64
+      ],
+      [
+        60,
+        64
+      ]
+    ],
+    "nearby_equipment": [],
+    "escape_route": "Final assembly area",
+    "muster_point": "ZONE_E",
+    "max_occupancy": 200,
+    "gas_hazard": false,
+    "hot_work_allowed": false,
+    "confined_space": false,
+    "notes": "Emergency assembly area."
+  }
+]

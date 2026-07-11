@@ -1,0 +1,3 @@
+permit_id,zone_id,equipment_id,permit_type,start_time,end_time,status,contractor,issuer,approver,gas_test_required,gas_test_status,isolation_required,isolation_status,ppe_required,simultaneous_operation_risk,remarks
+PTW-1029,ZONE_B,PIPE-B-14,hot_work,2026-07-07T10:05:00,2026-07-07T12:05:00,active,Welding Team A,Shift Engineer,Safety Officer,True,valid,True,verified,helmet;gloves;goggles,high,Continuous gas watch required.
+PTW-1030,ZONE_C,TANK-07,confined_space,2026-07-07T09:45:00,2026-07-07T11:45:00,active,Inspection Team,Area Owner,Safety Officer,True,repeat_required,True,verified,respirator;harness,medium,Repeat oxygen check.

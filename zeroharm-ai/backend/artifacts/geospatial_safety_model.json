@@ -1,0 +1,183 @@
+{
+  "model_type": "geospatial_safety_layer",
+  "source": "plant_zones + workers + permits + sensors + heatmap",
+  "zone_count": 4,
+  "layer_count": 4,
+  "coordinate_system": "normalized_plant_layout_0_100",
+  "layers": [
+    {
+      "zone_id": "Z-COB-01",
+      "name": "Coke Oven Battery 4",
+      "hazard_class": "red",
+      "area_type": "process",
+      "polygon": [
+        {
+          "x": 12.0,
+          "y": 18.0
+        },
+        {
+          "x": 36.0,
+          "y": 18.0
+        },
+        {
+          "x": 36.0,
+          "y": 36.0
+        },
+        {
+          "x": 12.0,
+          "y": 36.0
+        },
+        {
+          "x": 12.0,
+          "y": 18.0
+        }
+      ],
+      "centroid": {
+        "x": 24.0,
+        "y": 27.0
+      },
+      "area_units": 432.0,
+      "risk_score": 100,
+      "status": "critical",
+      "worker_density": 0.0046,
+      "permit_density": 0.0023,
+      "sensor_coverage": 0.0069,
+      "adjacent_zones": [
+        "Z-TNK-02",
+        "Z-UTL-03"
+      ],
+      "evacuation_route": "North muster point via Gate 3"
+    },
+    {
+      "zone_id": "Z-TNK-02",
+      "name": "Tank Farm Block B",
+      "hazard_class": "red",
+      "area_type": "storage",
+      "polygon": [
+        {
+          "x": 48.0,
+          "y": 20.0
+        },
+        {
+          "x": 70.0,
+          "y": 20.0
+        },
+        {
+          "x": 70.0,
+          "y": 40.0
+        },
+        {
+          "x": 48.0,
+          "y": 40.0
+        },
+        {
+          "x": 48.0,
+          "y": 20.0
+        }
+      ],
+      "centroid": {
+        "x": 59.0,
+        "y": 30.0
+      },
+      "area_units": 440.0,
+      "risk_score": 100,
+      "status": "critical",
+      "worker_density": 0.0023,
+      "permit_density": 0.0023,
+      "sensor_coverage": 0.0045,
+      "adjacent_zones": [
+        "Z-COB-01"
+      ],
+      "evacuation_route": "East muster point via Road 2"
+    },
+    {
+      "zone_id": "Z-UTL-03",
+      "name": "Utilities Boiler House",
+      "hazard_class": "amber",
+      "area_type": "utilities",
+      "polygon": [
+        {
+          "x": 18.0,
+          "y": 58.0
+        },
+        {
+          "x": 46.0,
+          "y": 58.0
+        },
+        {
+          "x": 46.0,
+          "y": 76.0
+        },
+        {
+          "x": 18.0,
+          "y": 76.0
+        },
+        {
+          "x": 18.0,
+          "y": 58.0
+        }
+      ],
+      "centroid": {
+        "x": 32.0,
+        "y": 67.0
+      },
+      "area_units": 504.0,
+      "risk_score": 18,
+      "status": "normal",
+      "worker_density": 0.0,
+      "permit_density": 0.0,
+      "sensor_coverage": 0.002,
+      "adjacent_zones": [
+        "Z-COB-01"
+      ],
+      "evacuation_route": "South muster point via Service Road"
+    },
+    {
+      "zone_id": "Z-CCR-04",
+      "name": "Central Control Room",
+      "hazard_class": "green",
+      "area_type": "control",
+      "polygon": [
+        {
+          "x": 72.0,
+          "y": 58.0
+        },
+        {
+          "x": 88.0,
+          "y": 58.0
+        },
+        {
+          "x": 88.0,
+          "y": 72.0
+        },
+        {
+          "x": 72.0,
+          "y": 72.0
+        },
+        {
+          "x": 72.0,
+          "y": 58.0
+        }
+      ],
+      "centroid": {
+        "x": 80.0,
+        "y": 65.0
+      },
+      "area_units": 224.0,
+      "risk_score": 8,
+      "status": "normal",
+      "worker_density": 0.0045,
+      "permit_density": 0.0,
+      "sensor_coverage": 0.0,
+      "adjacent_zones": [],
+      "evacuation_route": "Admin exit corridor"
+    }
+  ],
+  "recommended_frontend_use": [
+    "render zone polygons by risk_score",
+    "show worker/permit density on hover",
+    "highlight adjacent zones during emergency spread analysis",
+    "use evacuation_route for response guidance"
+  ],
+  "notes": "Inspired by the Kaggle geospatial notebook concepts: point layers, polygon zones, joined attributes, filtering, and map visualization."
+}

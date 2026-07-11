@@ -1,0 +1,148 @@
+[
+  {
+    "zone_id": "ZONE_A",
+    "zone_name": "Utility Corridor",
+    "zone_type": "normal",
+    "hazard_level": "low",
+    "coordinates": [
+      [
+        0,
+        0
+      ],
+      [
+        20,
+        0
+      ],
+      [
+        20,
+        18
+      ],
+      [
+        0,
+        18
+      ]
+    ],
+    "nearby_equipment": [
+      "PUMP-11"
+    ],
+    "escape_route": "Route A to Muster Point E",
+    "muster_point": "ZONE_E"
+  },
+  {
+    "zone_id": "ZONE_B",
+    "zone_name": "Coke Oven Battery Area",
+    "zone_type": "hazardous_gas",
+    "hazard_level": "critical",
+    "coordinates": [
+      [
+        25,
+        0
+      ],
+      [
+        55,
+        0
+      ],
+      [
+        55,
+        28
+      ],
+      [
+        25,
+        28
+      ]
+    ],
+    "nearby_equipment": [
+      "FAN-22",
+      "CO-B-01",
+      "LEL-B-01"
+    ],
+    "escape_route": "North exit to Muster Point E",
+    "muster_point": "ZONE_E"
+  },
+  {
+    "zone_id": "ZONE_C",
+    "zone_name": "Tank Confined Space",
+    "zone_type": "confined_space",
+    "hazard_level": "high",
+    "coordinates": [
+      [
+        60,
+        0
+      ],
+      [
+        88,
+        0
+      ],
+      [
+        88,
+        26
+      ],
+      [
+        60,
+        26
+      ]
+    ],
+    "nearby_equipment": [
+      "VALVE-07",
+      "OXY-C-01"
+    ],
+    "escape_route": "East stairway to Muster Point E",
+    "muster_point": "ZONE_E"
+  },
+  {
+    "zone_id": "ZONE_D",
+    "zone_name": "Maintenance Workshop",
+    "zone_type": "maintenance",
+    "hazard_level": "medium",
+    "coordinates": [
+      [
+        0,
+        36
+      ],
+      [
+        32,
+        36
+      ],
+      [
+        32,
+        62
+      ],
+      [
+        0,
+        62
+      ]
+    ],
+    "nearby_equipment": [
+      "PANEL-02"
+    ],
+    "escape_route": "South gate to Muster Point E",
+    "muster_point": "ZONE_E"
+  },
+  {
+    "zone_id": "ZONE_E",
+    "zone_name": "Muster Point",
+    "zone_type": "muster",
+    "hazard_level": "low",
+    "coordinates": [
+      [
+        60,
+        40
+      ],
+      [
+        90,
+        40
+      ],
+      [
+        90,
+        64
+      ],
+      [
+        60,
+        64
+      ]
+    ],
+    "nearby_equipment": [],
+    "escape_route": "Final assembly area",
+    "muster_point": "ZONE_E"
+  }
+]

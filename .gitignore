@@ -1,0 +1,9 @@
+.pip-cache/
+runs/
+zeroharm-ai/backend/.venv*/
+zeroharm-ai/backend/safetwin_events.db
+zeroharm-ai/backend/artifacts/*.joblib
+zeroharm-ai/models/
+zeroharm-ai/data/raw/
+zeroharm-ai/data/processed/
+zeroharm-ai/data/uploads/
