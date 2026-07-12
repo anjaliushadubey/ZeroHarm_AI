@@ -1,0 +1,302 @@
+[
+  {
+    "source_id": "osha_psm",
+    "domain_ids": [
+      "defense",
+      "energy",
+      "food",
+      "manufacturing",
+      "mining",
+      "chemical_other"
+    ],
+    "title": "OSHA Process Safety Management",
+    "url": "https://www.osha.gov/process-safety-management",
+    "source_type": "html_page",
+    "trust_level": "official_government",
+    "fetch_strategy": "html_page",
+    "max_child_links": 0,
+    "allowed_child_url_patterns": [],
+    "blocked_url_patterns": [
+      "login",
+      "subscribe",
+      "cart",
+      "store"
+    ]
+  },
+  {
+    "source_id": "osha_confined",
+    "domain_ids": [
+      "defense",
+      "energy",
+      "food",
+      "manufacturing",
+      "mining",
+      "chemical_other"
+    ],
+    "title": "OSHA Confined Spaces",
+    "url": "https://www.osha.gov/confined-spaces",
+    "source_type": "html_page",
+    "trust_level": "official_government",
+    "fetch_strategy": "html_page",
+    "max_child_links": 0,
+    "allowed_child_url_patterns": [],
+    "blocked_url_patterns": [
+      "login",
+      "subscribe",
+      "cart",
+      "store"
+    ]
+  },
+  {
+    "source_id": "osha_loto",
+    "domain_ids": [
+      "defense",
+      "energy",
+      "food",
+      "manufacturing",
+      "mining",
+      "chemical_other"
+    ],
+    "title": "OSHA Control of Hazardous Energy / Lockout Tagout",
+    "url": "https://www.osha.gov/control-hazardous-energy",
+    "source_type": "html_page",
+    "trust_level": "official_government",
+    "fetch_strategy": "html_page",
+    "max_child_links": 0,
+    "allowed_child_url_patterns": [],
+    "blocked_url_patterns": [
+      "login",
+      "subscribe",
+      "cart",
+      "store"
+    ]
+  },
+  {
+    "source_id": "osha_ppe",
+    "domain_ids": [
+      "defense",
+      "energy",
+      "food",
+      "manufacturing",
+      "mining",
+      "chemical_other"
+    ],
+    "title": "OSHA Personal Protective Equipment",
+    "url": "https://www.osha.gov/personal-protective-equipment",
+    "source_type": "html_page",
+    "trust_level": "official_government",
+    "fetch_strategy": "html_page",
+    "max_child_links": 0,
+    "allowed_child_url_patterns": [],
+    "blocked_url_patterns": [
+      "login",
+      "subscribe",
+      "cart",
+      "store"
+    ]
+  },
+  {
+    "source_id": "epa_rmp",
+    "domain_ids": [
+      "energy",
+      "food",
+      "chemical_other"
+    ],
+    "title": "EPA Risk Management Program",
+    "url": "https://www.epa.gov/rmp",
+    "source_type": "html_page",
+    "trust_level": "official_government",
+    "fetch_strategy": "html_page",
+    "max_child_links": 0,
+    "allowed_child_url_patterns": [],
+    "blocked_url_patterns": [
+      "login",
+      "subscribe",
+      "cart",
+      "store"
+    ]
+  },
+  {
+    "source_id": "csb_investigations",
+    "domain_ids": [
+      "defense",
+      "energy",
+      "food",
+      "manufacturing",
+      "mining",
+      "chemical_other"
+    ],
+    "title": "CSB Investigations",
+    "url": "https://www.csb.gov/investigations/",
+    "source_type": "investigation_index",
+    "trust_level": "official_investigation",
+    "fetch_strategy": "official_directory",
+    "max_child_links": 30,
+    "allowed_child_url_patterns": [
+      "investigation",
+      "explosion",
+      "fire",
+      "release",
+      "refinery",
+      "ammonia",
+      "dust",
+      "chemical",
+      "oil",
+      "gas"
+    ],
+    "blocked_url_patterns": [
+      "login",
+      "subscribe",
+      "cart",
+      "store"
+    ]
+  },
+  {
+    "source_id": "osha_oil_gas",
+    "domain_ids": [
+      "energy"
+    ],
+    "title": "OSHA Oil and Gas Extraction",
+    "url": "https://www.osha.gov/oil-and-gas-extraction",
+    "source_type": "html_page",
+    "trust_level": "official_government",
+    "fetch_strategy": "html_page",
+    "max_child_links": 0,
+    "allowed_child_url_patterns": [],
+    "blocked_url_patterns": [
+      "login",
+      "subscribe",
+      "cart",
+      "store"
+    ]
+  },
+  {
+    "source_id": "osha_grain",
+    "domain_ids": [
+      "food"
+    ],
+    "title": "OSHA Grain Handling",
+    "url": "https://www.osha.gov/grain-handling",
+    "source_type": "html_page",
+    "trust_level": "official_government",
+    "fetch_strategy": "html_page",
+    "max_child_links": 0,
+    "allowed_child_url_patterns": [],
+    "blocked_url_patterns": [
+      "login",
+      "subscribe",
+      "cart",
+      "store"
+    ]
+  },
+  {
+    "source_id": "osha_combustible_dust",
+    "domain_ids": [
+      "food",
+      "manufacturing",
+      "chemical_other"
+    ],
+    "title": "OSHA Combustible Dust",
+    "url": "https://www.osha.gov/combustible-dust",
+    "source_type": "html_page",
+    "trust_level": "official_government",
+    "fetch_strategy": "html_page",
+    "max_child_links": 0,
+    "allowed_child_url_patterns": [],
+    "blocked_url_patterns": [
+      "login",
+      "subscribe",
+      "cart",
+      "store"
+    ]
+  },
+  {
+    "source_id": "niosh_mining",
+    "domain_ids": [
+      "mining"
+    ],
+    "title": "CDC NIOSH Mining",
+    "url": "https://www.cdc.gov/niosh/mining/",
+    "source_type": "official_directory",
+    "trust_level": "official_government",
+    "fetch_strategy": "official_directory",
+    "max_child_links": 10,
+    "allowed_child_url_patterns": [
+      "mining",
+      "methane",
+      "ventilation",
+      "dust",
+      "roof",
+      "fire"
+    ],
+    "blocked_url_patterns": [
+      "login",
+      "subscribe",
+      "cart",
+      "store"
+    ]
+  },
+  {
+    "source_id": "msha_materials",
+    "domain_ids": [
+      "mining"
+    ],
+    "title": "MSHA Safety and Health Materials",
+    "url": "https://www.msha.gov/safety-and-health/safety-and-health-materials",
+    "source_type": "official_directory",
+    "trust_level": "official_government",
+    "fetch_strategy": "official_directory",
+    "max_child_links": 10,
+    "allowed_child_url_patterns": [
+      "safety",
+      "health",
+      "mine",
+      "dust",
+      "ventilation"
+    ],
+    "blocked_url_patterns": [
+      "login",
+      "subscribe",
+      "cart",
+      "store"
+    ]
+  },
+  {
+    "source_id": "msha_main",
+    "domain_ids": [
+      "mining"
+    ],
+    "title": "MSHA Main Site",
+    "url": "https://www.msha.gov/",
+    "source_type": "html_page",
+    "trust_level": "official_government",
+    "fetch_strategy": "html_page",
+    "max_child_links": 0,
+    "allowed_child_url_patterns": [],
+    "blocked_url_patterns": [
+      "login",
+      "subscribe",
+      "cart",
+      "store"
+    ]
+  },
+  {
+    "source_id": "atf_explosives",
+    "domain_ids": [
+      "defense"
+    ],
+    "title": "ATF Explosives",
+    "url": "https://www.atf.gov/explosives",
+    "source_type": "html_page",
+    "trust_level": "official_government",
+    "fetch_strategy": "html_page",
+    "max_child_links": 0,
+    "allowed_child_url_patterns": [],
+    "blocked_url_patterns": [
+      "login",
+      "subscribe",
+      "cart",
+      "store"
+    ]
+  }
+]

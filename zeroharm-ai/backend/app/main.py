@@ -5,6 +5,7 @@ from api.asset_health_routes import router as asset_health_router
 from api.chemical_process_routes import router as chemical_process_router
 from api.cctv_routes import router as cctv_safety_router
 from api.demo_routes import router as demo_router
+from api.domain_assistant_routes import router as domain_assistant_router
 from api.equipment_routes import router as equipment_anomaly_router
 from api.fire_smoke_routes import router as fire_smoke_router
 from api.incident_routes import router as incident_pattern_router
@@ -93,6 +94,8 @@ from vision.cctv_safety_agent import ppe_model_status
 from asset_health.asset_health_fusion_agent import asset_health_status
 from operations.operations_loader import operations_summary
 from operations.sample_templates import generate_operation_templates
+from domain_assistant.domain_catalog import list_domains as list_domain_assistant_domains
+from domain_assistant.domain_index_builder import domain_index_status
 
 app = FastAPI(
     title="ZeroHarm AI API",
@@ -113,6 +116,7 @@ app.include_router(asset_health_router)
 app.include_router(chemical_process_router)
 app.include_router(compound_risk_router)
 app.include_router(demo_router)
+app.include_router(domain_assistant_router)
 app.include_router(equipment_anomaly_router)
 app.include_router(fire_smoke_router)
 app.include_router(gas_sensor_router)
@@ -229,6 +233,7 @@ def final_demo_health() -> dict[str, object]:
     geo = geospatial_status()
     operations = operations_summary("demo")
     templates = generate_operation_templates()
+    domain_index = domain_index_status()
     trained_agents = [
         name
         for name, trained in {
@@ -265,6 +270,10 @@ def final_demo_health() -> dict[str, object]:
         "ai4i_model_available": bool(asset_health.get("ai4i", {}).get("trained")),
         "asset_health_fusion_available": bool(asset_health.get("fusion_available")),
         "asset_health_fallback_available": bool(asset_health.get("fallback_available")),
+        "domain_assistant_available": True,
+        "domain_assistant_domains": [domain["domain_id"] for domain in list_domain_assistant_domains()],
+        "domain_assistant_index_available": bool(domain_index.get("index_available") or domain_index.get("chunks_count")),
+        "domain_assistant_fallback_available": True,
         "operations_demo_available": bool(operations.get("zone_b_context_available")),
         "operations_templates_available": bool(templates),
         "operations_upload_supported": True,

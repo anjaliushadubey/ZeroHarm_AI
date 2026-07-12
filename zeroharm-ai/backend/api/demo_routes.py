@@ -4,6 +4,8 @@ from fastapi import APIRouter, Query
 
 from api.demo_support import demo_inputs, ensure_demo_data, read_json
 from db.cctv_events_repository import insert_cctv_event
+from domain_assistant.domain_assistant_agent import answer_domain_question
+from domain_assistant.domain_mode_manager import get_domain_context, validate_domain
 from risk.compound_risk_engine import calculate_compound_risk
 from synthetic_data.generate_demo_data import generate_demo_data
 
@@ -53,12 +55,22 @@ def run_demo(
 def final_demo(
     scada_mode: str = Query(default="auto", pattern="^(auto|trained|demo)$"),
     anomaly_only: bool = Query(default=True),
+    domain: str = Query(default="manufacturing"),
 ) -> dict[str, object]:
     ensure_demo_data()
+    domain_id = validate_domain(domain)
     inputs = demo_inputs("ZONE_B", scada_mode=scada_mode, anomaly_only=anomaly_only)
+    inputs["domain_context"] = get_domain_context(domain_id)
     if inputs.get("cctv"):
         insert_cctv_event(inputs["cctv"])
     result = calculate_compound_risk("ZONE_B", "2026-07-07T10:13:00", inputs)
+    domain_answer = answer_domain_question(
+        "Why should SafeTwin stop hot work in this compound risk condition?",
+        domain_id=domain_id,
+        zone_id="ZONE_B",
+        include_current_risk=False,
+        top_k=5,
+    )
     incident = result.get("incident_intelligence", {})
     scada_signal = inputs.get("scada") or {}
     fire_smoke_signal = inputs.get("fire_smoke_signal") or {}
@@ -83,6 +95,15 @@ def final_demo(
         "severity": result["severity"],
         "scada_mode": scada_mode,
         "scada_source": scada_signal.get("source"),
+        "domain_mode": domain_id,
+        "domain_context": {
+            "domain_id": domain_answer.get("domain_id"),
+            "domain_name": domain_answer.get("domain_name"),
+            "hazards_considered": domain_answer.get("hazards_considered", []),
+            "recommended_actions": domain_answer.get("recommended_actions", [])[:5],
+            "citations": domain_answer.get("citations", []),
+            "limitations": domain_answer.get("limitations", []),
+        },
         "operational_data_source": operational_data_source,
         "synthetic_data_notice": (
             "Permit-to-work logs, shift logs, worker locations, and plant layout are realistic synthetic operational records for demo because such plant data is proprietary. "
@@ -114,6 +135,7 @@ def final_demo(
             "cctv_ppe": cctv_signal,
             "cctv_fire_smoke": fire_smoke_signal,
             "shift_log": {"source": operational_data_source, "records": shift_rows},
+            "domain": inputs.get("domain_context"),
             "operational_context": {
                 "source": operational_data_source,
                 "zone": zone_context,

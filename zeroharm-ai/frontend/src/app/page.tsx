@@ -144,6 +144,7 @@ type PageId =
   | "operational-data"
   | "sensor-monitor"
   | "compliance"
+  | "domain-assistant"
   | "ai-assistant";
 
 type GuidelineChunk = {
@@ -171,6 +172,15 @@ type DemoRunOutput = {
   recommended_actions: string[];
   evidence?: Record<string, string[]>;
   operational_data_source?: string;
+  domain_mode?: string;
+  domain_context?: {
+    domain_id?: string;
+    domain_name?: string;
+    hazards_considered?: string[];
+    recommended_actions?: string[];
+    citations?: DomainCitation[];
+    limitations?: string[];
+  };
   synthetic_data_notice?: string;
   replace_with_real_data?: {
     supported: boolean;
@@ -295,6 +305,42 @@ type ScadaSignal = {
   explanation: string;
 };
 
+type DomainOption = {
+  domain_id: string;
+  display_name: string;
+  description: string;
+  hazard_keywords: string[];
+  recommended_actions: string[];
+  example_questions: string[];
+};
+
+type DomainCitation = {
+  source_title?: string;
+  source_url?: string;
+  trust_level?: string;
+  source_type?: string;
+};
+
+type DomainSummary = {
+  domain: DomainOption;
+  source_count: number;
+  chunks_available: number;
+  example_questions: string[];
+  top_sources: DomainCitation[];
+};
+
+type DomainAskResponse = {
+  domain_id: string;
+  domain_name: string;
+  question: string;
+  answer: string;
+  hazards_considered: string[];
+  recommended_actions: string[];
+  citations: DomainCitation[];
+  limitations: string[];
+  data_used: Record<string, boolean>;
+};
+
 const API_BASE = process.env.NEXT_PUBLIC_API_BASE_URL ?? "http://127.0.0.1:8000";
 
 const fallbackDashboard: Dashboard = {
@@ -364,6 +410,33 @@ const fallbackScadaSignal: ScadaSignal = {
   explanation: "TEP process variables show abnormal behaviour mapped to Zone B process area.",
 };
 
+const fallbackDomains: DomainOption[] = [
+  {
+    domain_id: "manufacturing",
+    display_name: "Manufacturing / Chemical / Steel",
+    description: "Chemical leaks, pressure vessels, boilers, LOTO, confined spaces, PPE, and hot work.",
+    hazard_keywords: ["chemical leak", "toxic gas", "pressure vessel", "lockout/tagout", "confined space", "hot work"],
+    recommended_actions: ["Stop overlapping hot work and gas risk.", "Verify isolation, PPE, and gas testing.", "Escalate abnormal process signals."],
+    example_questions: ["Should hot work continue when ventilation is degraded?", "What makes a chemical release risk escalate?"],
+  },
+  {
+    domain_id: "energy",
+    display_name: "Energy / Oil & Gas / Power",
+    description: "Refineries, pipelines, tanks, offshore platforms, power assets, hydrocarbon gas, and pressure systems.",
+    hazard_keywords: ["hydrocarbon gas", "hot work", "pipeline rupture", "tank fire", "pressure system"],
+    recommended_actions: ["Pause hot work.", "Remove workers from affected zone.", "Inspect ventilation and isolation."],
+    example_questions: ["Why is hot work risky near rising gas?", "What should be checked before continuing PTW-1029?"],
+  },
+  {
+    domain_id: "mining",
+    display_name: "Mining / Underground Operations",
+    description: "Underground mining, methane, coal dust, ventilation, ground control, toxic gases, and evacuation constraints.",
+    hazard_keywords: ["methane", "coal dust", "ventilation", "roof collapse", "toxic gases"],
+    recommended_actions: ["Withdraw workers from affected entries.", "Verify ventilation and gas monitoring.", "Escalate to mine supervisor."],
+    example_questions: ["What makes methane plus ventilation failure dangerous?", "How do roof fall and worker exposure combine?"],
+  },
+];
+
 const fallbackOperationsSummary: OperationsSummary = {
   source: "synthetic_operations_demo",
   counts: {
@@ -387,6 +460,7 @@ const navItems: { id: PageId; label: string; icon: IconName; badge?: string }[] 
   { id: "operational-data", label: "Operational Data", icon: "shield" },
   { id: "sensor-monitor", label: "Sensor Monitor", icon: "activity" },
   { id: "compliance", label: "Compliance", icon: "shield" },
+  { id: "domain-assistant", label: "Domain Assistant", icon: "brain" },
   { id: "ai-assistant", label: "AI Assistant", icon: "brain" },
 ];
 
@@ -2704,6 +2778,233 @@ function CompliancePage({ quality, dashboard, safetyIndex }: { quality: DataQual
   );
 }
 
+function DomainSafetyAssistantPage({ demoRun }: { demoRun: DemoRunOutput | null }) {
+  const [domains, setDomains] = useState<DomainOption[]>(fallbackDomains);
+  const [selectedDomain, setSelectedDomain] = useState("manufacturing");
+  const [summary, setSummary] = useState<DomainSummary | null>(null);
+  const [question, setQuestion] = useState("Why should hot work stop when gas is rising below threshold?");
+  const [answer, setAnswer] = useState<DomainAskResponse | null>(null);
+  const [loading, setLoading] = useState(false);
+  const activeDomain = domains.find((domain) => domain.domain_id === selectedDomain) ?? fallbackDomains[0];
+  const currentSummary =
+    summary ??
+    ({
+      domain: activeDomain,
+      source_count: 0,
+      chunks_available: 0,
+      example_questions: activeDomain.example_questions,
+      top_sources: [],
+    } satisfies DomainSummary);
+
+  useEffect(() => {
+    let active = true;
+    async function loadDomains() {
+      const payload = await getJson<{ domains: DomainOption[] }>("/api/domain-assistant/domains", { domains: fallbackDomains });
+      if (active && payload.domains?.length) setDomains(payload.domains);
+    }
+    loadDomains();
+    return () => {
+      active = false;
+    };
+  }, []);
+
+  useEffect(() => {
+    let active = true;
+    async function loadSummary() {
+      const payload = await getJson<DomainSummary | null>(`/api/domain-assistant/domain/${selectedDomain}/summary`, null);
+      if (active) setSummary(payload);
+    }
+    loadSummary();
+    return () => {
+      active = false;
+    };
+  }, [selectedDomain]);
+
+  async function askDomainAssistant(customQuestion?: string) {
+    const nextQuestion = (customQuestion ?? question).trim();
+    if (!nextQuestion) return;
+    setLoading(true);
+    try {
+      const response = await fetch(`${API_BASE}/api/domain-assistant/ask`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          question: nextQuestion,
+          domain_id: selectedDomain,
+          zone_id: "ZONE_B",
+          include_current_risk: true,
+          top_k: 6,
+        }),
+      });
+      if (!response.ok) throw new Error(`HTTP ${response.status}`);
+      setAnswer((await response.json()) as DomainAskResponse);
+      setQuestion(nextQuestion);
+    } catch (error) {
+      setAnswer({
+        domain_id: selectedDomain,
+        domain_name: activeDomain.display_name,
+        question: nextQuestion,
+        answer: `Domain assistant fallback: evaluate ${activeDomain.display_name} hazards including ${activeDomain.hazard_keywords.slice(0, 5).join(", ")}. Recommended action is to stop unsafe simultaneous operations, verify controls, and escalate to the safety officer. Backend error: ${error instanceof Error ? error.message : "unavailable"}.`,
+        hazards_considered: activeDomain.hazard_keywords,
+        recommended_actions: activeDomain.recommended_actions,
+        citations: [],
+        limitations: ["Decision-support only. Verify with certified safety officer and applicable local regulations before acting."],
+        data_used: { frontend_fallback: true },
+      });
+    } finally {
+      setLoading(false);
+    }
+  }
+
+  return (
+    <div className="space-y-6">
+      <PageHeader
+        eyebrow="Domain-Aware Safety"
+        title="Domain Safety Assistant"
+        description="Switch industry mode and ask safety questions grounded in official-source manifests, incident intelligence, and SafeTwin Zone B context."
+      />
+      <section className="grid gap-5 xl:grid-cols-[360px_minmax(0,1fr)]">
+        <aside className="space-y-5">
+          <article className="glass-card p-5">
+            <h2 className="text-sm font-semibold text-slate-200">Industry Mode</h2>
+            <div className="mt-4 grid gap-2">
+              {domains.map((domain) => (
+                <button
+                  key={domain.domain_id}
+                  type="button"
+                  onClick={() => {
+                    setSelectedDomain(domain.domain_id);
+                    setAnswer(null);
+                  }}
+                  className={`rounded-xl border px-4 py-3 text-left transition ${
+                    selectedDomain === domain.domain_id
+                      ? "border-blue-500/45 bg-blue-600/20 text-white"
+                      : "border-white/[0.08] bg-white/[0.03] text-slate-400 hover:border-blue-500/30 hover:text-slate-100"
+                  }`}
+                >
+                  <p className="text-sm font-semibold">{domain.display_name}</p>
+                  <p className="mt-1 line-clamp-2 text-xs leading-5 text-slate-500">{domain.description}</p>
+                </button>
+              ))}
+            </div>
+          </article>
+          <article className="glass-card p-5">
+            <h2 className="text-sm font-semibold text-slate-200">Domain Sources</h2>
+            <div className="mt-4 grid gap-3 text-sm text-slate-400">
+              <div className="flex justify-between gap-3"><span>Indexed chunks</span><span>{currentSummary.chunks_available}</span></div>
+              <div className="flex justify-between gap-3"><span>Source count</span><span>{currentSummary.source_count}</span></div>
+              <div className="flex justify-between gap-3"><span>Zone context</span><span className="text-emerald-300">ZONE_B</span></div>
+              <div className="flex justify-between gap-3"><span>Final demo</span><span className="text-red-300">{demoRun?.severity ? labelize(demoRun.severity) : "Ready"}</span></div>
+            </div>
+          </article>
+        </aside>
+
+        <section className="space-y-5">
+          <article className="glass-card border-blue-500/20 bg-blue-500/[0.04] p-5">
+            <div className="flex flex-wrap items-center justify-between gap-4">
+              <div>
+                <p className="text-xs font-semibold uppercase tracking-[0.18em] text-blue-300">Active Domain</p>
+                <h2 className="mt-2 text-2xl font-bold text-white">{activeDomain.display_name}</h2>
+                <p className="mt-2 max-w-4xl text-sm leading-6 text-slate-300">{activeDomain.description}</p>
+              </div>
+              <span className="rounded-full border border-emerald-500/30 bg-emerald-500/10 px-4 py-2 text-sm font-semibold text-emerald-300">
+                Official-source manifest + fallback catalog
+              </span>
+            </div>
+            <div className="mt-5 flex flex-wrap gap-2">
+              {activeDomain.hazard_keywords.slice(0, 10).map((hazard) => (
+                <span key={hazard} className="rounded-full border border-white/[0.08] bg-white/[0.04] px-3 py-1 text-xs text-slate-300">
+                  {hazard}
+                </span>
+              ))}
+            </div>
+          </article>
+
+          <article className="glass-card p-5">
+            <h2 className="text-sm font-semibold text-slate-200">Ask Domain Assistant</h2>
+            <div className="mt-4 flex flex-col gap-3 sm:flex-row">
+              <input
+                value={question}
+                onChange={(event) => setQuestion(event.target.value)}
+                className="min-w-0 flex-1 rounded-xl border border-white/[0.08] bg-white/[0.05] px-4 py-3 text-sm text-slate-100 outline-none placeholder:text-slate-600 focus:border-blue-500/50"
+                placeholder="Ask about hot work, gas, confined spaces, dust, explosives, mining ventilation..."
+              />
+              <button
+                type="button"
+                onClick={() => askDomainAssistant()}
+                disabled={loading}
+                className="rounded-xl bg-blue-600 px-5 py-3 text-sm font-semibold text-white transition hover:bg-blue-500 disabled:cursor-not-allowed disabled:opacity-60"
+              >
+                {loading ? "Thinking..." : "Ask"}
+              </button>
+            </div>
+            <div className="mt-4 flex flex-wrap gap-2">
+              {currentSummary.example_questions.slice(0, 4).map((item) => (
+                <button
+                  key={item}
+                  type="button"
+                  onClick={() => askDomainAssistant(item)}
+                  className="rounded-full border border-white/[0.08] bg-white/[0.03] px-3 py-1.5 text-xs text-slate-400 transition hover:border-blue-500/35 hover:text-slate-100"
+                >
+                  {item}
+                </button>
+              ))}
+            </div>
+          </article>
+
+          {answer ? (
+            <article className="glass-card border-emerald-500/20 bg-emerald-500/[0.04] p-5">
+              <div className="flex items-center gap-3">
+                <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-emerald-500/15 text-emerald-300">
+                  <Icon name="brain" className="h-5 w-5" />
+                </div>
+                <div>
+                  <p className="text-xs font-semibold uppercase tracking-[0.16em] text-emerald-300">{answer.domain_name}</p>
+                  <h2 className="text-lg font-bold text-white">Domain-Aware Recommendation</h2>
+                </div>
+              </div>
+              <p className="mt-5 whitespace-pre-line text-sm leading-7 text-slate-200">{answer.answer}</p>
+              <div className="mt-5 grid gap-4 lg:grid-cols-2">
+                <div>
+                  <h3 className="text-xs font-semibold uppercase tracking-[0.16em] text-slate-500">Actions</h3>
+                  <ul className="mt-3 space-y-2 text-sm text-slate-300">
+                    {answer.recommended_actions.slice(0, 5).map((item) => (
+                      <li key={item} className="rounded-lg border border-white/[0.08] bg-white/[0.035] px-3 py-2">{item}</li>
+                    ))}
+                  </ul>
+                </div>
+                <div>
+                  <h3 className="text-xs font-semibold uppercase tracking-[0.16em] text-slate-500">Citations</h3>
+                  <div className="mt-3 space-y-2">
+                    {answer.citations.length ? (
+                      answer.citations.slice(0, 5).map((citation) => (
+                        <a
+                          key={`${citation.source_title}-${citation.source_url}`}
+                          href={citation.source_url || undefined}
+                          target="_blank"
+                          rel="noreferrer"
+                          className="block rounded-lg border border-white/[0.08] bg-white/[0.035] px-3 py-2 text-sm text-slate-300 transition hover:border-blue-500/35"
+                        >
+                          <span className="font-semibold">{citation.source_title || "SafeTwin source"}</span>
+                          <span className="ml-2 text-xs text-slate-500">{citation.trust_level}</span>
+                        </a>
+                      ))
+                    ) : (
+                      <p className="rounded-lg border border-white/[0.08] bg-white/[0.035] px-3 py-2 text-sm text-slate-500">
+                        Using built-in domain fallback. Fetch or upload domain documents for more citations.
+                      </p>
+                    )}
+                  </div>
+                </div>
+              </div>
+            </article>
+          ) : null}
+        </section>
+      </section>
+    </div>
+  );
+}
+
 function AIAssistantPage({ dashboard, emergency }: { dashboard: Dashboard; emergency: EmergencyPlaybook }) {
   const [messages, setMessages] = useState<ChatMessage[]>([
     {
@@ -2947,6 +3248,8 @@ export default function Home() {
         return <SensorMonitorPage dashboard={dashboard} riskTrend={riskTrend} gasTrend={gasTrend} equipmentTrend={equipmentTrend} />;
       case "compliance":
         return <CompliancePage quality={quality} dashboard={dashboard} safetyIndex={safetyIndex} />;
+      case "domain-assistant":
+        return <DomainSafetyAssistantPage demoRun={demoRun} />;
       case "ai-assistant":
         return <AIAssistantPage dashboard={dashboard} emergency={emergency} />;
       default:

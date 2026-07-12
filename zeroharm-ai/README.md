@@ -596,11 +596,41 @@ curl.exe -X POST -F "file=@data/templates/permit_to_work_template.csv" http://12
 
 The final demo response includes `operational_data_source: synthetic_operations_demo` and a notice explaining how real plant data can replace the demo records.
 
+## Domain-Aware Safety Assistant
+
+SafeTwin AI includes an industry-mode assistant for defense, energy, food, manufacturing, mining, and other chemical industries. It uses:
+
+- Built-in domain hazard catalogs for deterministic fallback.
+- A public/official source manifest covering OSHA, EPA RMP, CSB, MSHA, NIOSH, and ATF starting points.
+- Optional web fetching when network access is available.
+- Existing historical incident intelligence.
+- Uploaded domain documents for plant-specific policy packs.
+
+Build or refresh the local domain knowledge index:
+
+```bash
+python scripts/ingest_domain_knowledge.py --all --parse-disasters --build-index
+```
+
+Optionally fetch official/public sources first:
+
+```bash
+python scripts/ingest_domain_knowledge.py --domain energy --fetch-sources --build-index
+```
+
+Useful API checks:
+
+```bash
+curl.exe http://127.0.0.1:8000/api/domain-assistant/status
+curl.exe http://127.0.0.1:8000/api/domain-assistant/domains
+curl.exe "http://127.0.0.1:8000/api/demo/final?scada_mode=trained&anomaly_only=true&domain=energy"
+```
+
+The domain assistant is decision support, not a substitute for a certified safety officer or local legal requirements.
+
 ## Next Planned Features
 
 - File upload and streaming ingestion endpoints
 - Database or lakehouse storage for historical records
-- Supervised incident and near-miss prediction model
-- RAG over incident reports, OISD guidance, Factory Act, and DGMS standards
-- CCTV analytics integration for unsafe acts and worker exposure
-- Demo-ready synthetic scenarios
+- Enterprise integrations for SAP PM, Maximo, EHS systems, historians, and access-control systems
+- Deeper document ingestion for site-specific safety standards and audit packs

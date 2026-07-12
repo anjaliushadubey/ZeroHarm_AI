@@ -33,6 +33,7 @@ def calculate_compound_risk(zone_id: str, timestamp: str, inputs: dict[str, Any]
     equipment_anomaly = inputs.get("equipment_anomaly_signal") if isinstance(inputs.get("equipment_anomaly_signal"), dict) else {}
     asset_health = inputs.get("asset_health_signal") if isinstance(inputs.get("asset_health_signal"), dict) else {}
     chemical_process = inputs.get("chemical_process_signal") if isinstance(inputs.get("chemical_process_signal"), dict) else {}
+    domain_context = inputs.get("domain_context") if isinstance(inputs.get("domain_context"), dict) else {}
     permit = detect_unsafe_permit_overlap(inputs.get("permits", []), gas_rising=gas["rising"])
     maintenance = detect_maintenance_degradation(inputs.get("maintenance", []), gas_rising=gas["rising"])
     workers = detect_worker_presence(inputs.get("workers", []), inputs.get("cctv"))
@@ -69,6 +70,13 @@ def calculate_compound_risk(zone_id: str, timestamp: str, inputs: dict[str, Any]
     chemical_score = float(chemical_process.get("chemical_process_risk_score", 0.0) or 0.0)
     if chemical_score >= 0.65:
         risk_factors.append("Chemical process reactor fault signal detected")
+    if domain_context:
+        domain_name = domain_context.get("display_name") or domain_context.get("domain_id")
+        if domain_name:
+            risk_factors.append(f"Domain mode: {domain_name}")
+        domain_rules = domain_context.get("default_compound_rules") or []
+        if domain_rules:
+            risk_factors.append(f"Domain rule applied: {domain_rules[0]}")
 
     incident_intelligence = inputs.get("incident_intelligence") if isinstance(inputs.get("incident_intelligence"), dict) else None
     if incident_intelligence is None:
@@ -178,6 +186,7 @@ def calculate_compound_risk(zone_id: str, timestamp: str, inputs: dict[str, Any]
                 "severity": asset_health.get("severity"),
             } if asset_health else {},
             "chemical_process_sources": [chemical_process.get("source")] if chemical_process.get("source") else [],
+            "domain_sources": domain_context.get("source_groups", []) if domain_context else [],
             "shift_log_refs": shift["log_ids"],
         },
         "compliance_notes": explanation["compliance_notes"],
@@ -205,5 +214,6 @@ def calculate_compound_risk(zone_id: str, timestamp: str, inputs: dict[str, Any]
             "workers": workers["score"],
             "cctv": round(cctv["score"], 2),
             "shift_logs": shift["score"],
+            "domain_context": 0.0,
         },
     }
