@@ -2,6 +2,7 @@ from fastapi import FastAPI, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
 
 from api.asset_health_routes import router as asset_health_router
+from api.auth_routes import router as auth_router
 from api.chemical_process_routes import router as chemical_process_router
 from api.cctv_routes import router as cctv_safety_router
 from api.demo_routes import router as demo_router
@@ -10,6 +11,7 @@ from api.equipment_routes import router as equipment_anomaly_router
 from api.fire_smoke_routes import router as fire_smoke_router
 from api.incident_routes import router as incident_pattern_router
 from api.operations_routes import router as operations_router
+from api.permit_routes import router as permit_router
 from api.risk_routes import router as compound_risk_router
 from api.sensor_routes import router as gas_sensor_router
 from api.scada_routes import router as scada_router
@@ -113,6 +115,7 @@ app.add_middleware(
 
 app.include_router(cctv_safety_router)
 app.include_router(asset_health_router)
+app.include_router(auth_router)
 app.include_router(chemical_process_router)
 app.include_router(compound_risk_router)
 app.include_router(demo_router)
@@ -122,6 +125,7 @@ app.include_router(fire_smoke_router)
 app.include_router(gas_sensor_router)
 app.include_router(incident_pattern_router)
 app.include_router(operations_router)
+app.include_router(permit_router)
 app.include_router(scada_router)
 
 
@@ -234,6 +238,9 @@ def final_demo_health() -> dict[str, object]:
     operations = operations_summary("demo")
     templates = generate_operation_templates()
     domain_index = domain_index_status()
+    warnings = []
+    if not domain_index.get("index_available"):
+        warnings.append("Domain assistant is using fallback catalog until the local domain index is built.")
     trained_agents = [
         name
         for name, trained in {
@@ -255,12 +262,48 @@ def final_demo_health() -> dict[str, object]:
         "Chemical process fallback",
         "Asset health fallback",
     ]
+    agent_status = {
+        "scada": {"available": True, "mode": "trained/demo/auto", "lightweight_mode": True},
+        "gas": {"available": True, "source": "UCI gas sensor + demo stream"},
+        "cctv_ppe": {"available": True, "fallback_available": True},
+        "fire_smoke": {"available": True, "model_available": bool(fire_smoke.get("model_available") or fire_smoke.get("trained")), "fallback_available": True},
+        "equipment": {"available": True, "trained": bool(equipment.get("trained")), "fallback_available": True},
+        "chemical_process": {"available": True, "trained": bool(chemical_fault.get("trained")), "fallback_available": True},
+        "asset_health": {"available": bool(asset_health.get("fusion_available")), "fallback_available": bool(asset_health.get("fallback_available"))},
+        "incident_intelligence": {"available": True, "supporting_classifier": True},
+        "operations": {
+            "available": bool(operations.get("zone_b_context_available")),
+            "source": operations.get("source"),
+            "upload_supported": True,
+            "templates_available": bool(templates),
+        },
+        "domain_assistant": {
+            "available": True,
+            "domains": [domain["domain_id"] for domain in list_domain_assistant_domains()],
+            "index_available": bool(domain_index.get("index_available") or domain_index.get("chunks_count")),
+            "fallback_available": True,
+        },
+    }
+    fallback_status = {
+        "cctv_ppe": True,
+        "fire_smoke_clear_signal": True,
+        "operations_synthetic_demo": True,
+        "equipment": True,
+        "chemical_process": True,
+        "asset_health": True,
+        "domain_assistant_catalog": True,
+    }
     return {
         "overall_status": "ready",
         "ready": True,
         "final_demo_available": True,
-        "final_demo_url": "/api/demo/final?scada_mode=trained&anomaly_only=true",
+        "final_demo_url": "/api/demo/final?scada_mode=trained&anomaly_only=true&domain=energy",
         "frontend_url": "http://localhost:3000",
+        "frontend_expected_url": "http://localhost:3000",
+        "agents": agent_status,
+        "fallbacks": fallback_status,
+        "large_artifacts_ignored": True,
+        "warnings": warnings,
         "trained_agents": trained_agents,
         "fallback_agents": fallback_agents,
         "fire_smoke_model_available": bool(fire_smoke.get("model_available") or fire_smoke.get("trained")),

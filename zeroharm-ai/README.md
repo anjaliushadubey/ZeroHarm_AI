@@ -4,7 +4,134 @@ ZeroHarm AI is a hackathon MVP for ET AI Hackathon 2026 Problem Statement 1: AI-
 
 SafeTwin AI is the demo/product angle inside this repo: a compound industrial risk intelligence platform for zero-harm operations. It is not just PPE detection. CCTV is one signal that is fused with gas, permit-to-work, maintenance, shift handover, worker location, zone layout, and incident/compliance knowledge.
 
-Current status: Trainable MVP platform foundation. The project contains a runnable frontend dashboard, a FastAPI backend, synthetic plant data shaped for real-world ingestion, and a baseline model training flow.
+Current status: feature-complete hackathon submission prototype. The project contains a runnable frontend dashboard, a FastAPI backend, trained/supporting intelligence agents, synthetic plant data shaped for real-world ingestion, and final presentation docs.
+
+## Final Hackathon Submission Guide
+
+### One-Line Pitch
+
+SafeTwin AI catches compound weak signals before they become threshold alarms.
+
+### Problem Statement
+
+Industrial plants have SCADA, CCTV, permits, maintenance logs, shift notes, and incident reports, but these tools are siloed. Threshold alarms can miss dangerous combinations until it is too late.
+
+### Key Features
+
+- Compound risk engine for zone-level criticality.
+- Final Coke Oven demo with score around `0.96`, severity `critical`, and `no_visible_fire_or_smoke_yet`.
+- SCADA, gas, CCTV/PPE, fire/smoke, equipment, chemical process, asset health, incident, operations, and domain-assistant evidence.
+- Operational Data Layer with synthetic demo records plus CSV/JSON upload templates.
+- Domain-Aware Safety Assistant for defense, energy, food, manufacturing, mining, and chemical_other.
+
+### Architecture
+
+```text
+Data Sources
+  -> Agent Layer
+  -> Operational Context Layer
+  -> Incident + Domain Knowledge Layer
+  -> Compound Risk Engine
+  -> Explanation + Recommended Actions
+  -> Dashboard + Assistant
+```
+
+### Datasets Used
+
+- Tennessee Eastman Process: SCADA/process anomaly.
+- UCI Gas Sensor Array Drift: gas-pattern learning.
+- Construction-PPE: CCTV/PPE safety signal.
+- Industrial Safety accident archive: incident pattern intelligence.
+- Fire/smoke CCTV dataset: optional emergency vision channel.
+- Equipment anomaly dataset: equipment fault prediction.
+- Chemical process time-series: reactor fault and time-to-fault.
+- NASA C-MAPSS: remaining useful life prediction.
+- AI4I 2020: machine failure and failure-mode prediction.
+- Synthetic operational records: permit-to-work, shifts, workers, plant zones, equipment registry, and work orders.
+
+### Operational Data Honesty
+
+Permit-to-work logs, shift handovers, worker indoor location, plant layout, and work orders are usually proprietary plant records. SafeTwin uses realistic synthetic records for the demo and supports real replacement through templates, validation, column mapping, and upload endpoints.
+
+### How to use SafeTwin AI as an industry user
+
+1. Select the industry mode that matches the plant or operation.
+2. Choose the synthetic demo data or upload schema-compatible plant data.
+3. Review the zone risk dashboard for emerging and critical conditions.
+4. Open the critical zone details to inspect permits, workers, equipment, logs, and sensor evidence.
+5. Ask the Domain Safety Assistant for context-specific decision support.
+6. Follow and acknowledge the recommended action checklist with the shift safety officer.
+7. Preserve or export the audit timeline and supporting evidence for investigation and handover.
+
+### Domain-Aware Assistant
+
+The Domain Assistant uses a public/official source manifest, fallback domain catalog, incident intelligence, optional fetched public sources, and user uploads. If official web fetching has not been run, describe it as manifest + fallback + incident grounded, not fully fetched official-document grounded.
+
+### Final Demo Commands
+
+Backend:
+
+```powershell
+cd C:\ZeroHarm_AI\zeroharm-ai
+uvicorn backend.main:app --reload --host 127.0.0.1 --port 8000
+```
+
+Frontend:
+
+```powershell
+cd C:\ZeroHarm_AI\zeroharm-ai\frontend
+npm run dev
+```
+
+Final demo API:
+
+```powershell
+curl.exe "http://127.0.0.1:8000/api/demo/final?scada_mode=trained&anomaly_only=true&domain=energy"
+```
+
+Health:
+
+```powershell
+curl.exe "http://127.0.0.1:8000/api/health/final-demo"
+```
+
+Domain assistant:
+
+```powershell
+curl.exe http://127.0.0.1:8000/api/domain-assistant/status
+```
+
+Operations context:
+
+```powershell
+curl.exe http://127.0.0.1:8000/api/operations/zone-context/ZONE_B
+```
+
+### Core API Endpoints
+
+- `GET /api/demo/final?scada_mode=trained&anomaly_only=true&domain=energy`
+- `GET /api/health/final-demo`
+- `GET /api/domain-assistant/status`
+- `POST /api/domain-assistant/ask`
+- `GET /api/operations/zone-context/ZONE_B`
+- `GET /api/models/registry`
+
+### Final Metrics
+
+See `docs/demo_metrics.md` for training and demo metrics, including TEP, industrial incidents, equipment anomaly, chemical process, C-MAPSS, AI4I, and final demo framing.
+
+### Limitations
+
+- Operational plant records are synthetic for demo.
+- Domain official-source fetching is optional and must be verified through `docs/domain_source_audit.md`.
+- Supporting classifiers do not replace deterministic compound-risk rules.
+- SafeTwin AI is decision support and does not replace certified safety officers or local law.
+
+### Future Scope
+
+- SAP PM, Maximo, EHS, historian, DCS, access-control, and indoor-location integrations.
+- Site-specific standards ingestion.
+- Role-based mobile alerting and evacuation workflow.
 
 ## Tech Stack
 

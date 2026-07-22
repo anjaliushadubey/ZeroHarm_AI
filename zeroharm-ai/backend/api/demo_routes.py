@@ -84,26 +84,81 @@ def final_demo(
     shift_rows = inputs.get("shift_logs") or []
     zone_context = inputs.get("zone_context") or {}
     operational_data_source = inputs.get("operational_data_source") or "synthetic_operations_demo"
+    operational_context = {
+        "source": operational_data_source,
+        "zone": zone_context,
+        "active_permit": next((row for row in permit_rows if row.get("permit_id") == "PTW-1029"), permit_rows[0] if permit_rows else {}),
+        "fan_work_order": next((row for row in maintenance_rows if row.get("equipment_id") == "FAN-22"), maintenance_rows[0] if maintenance_rows else {}),
+        "workers_present": worker_rows if (worker_rows := inputs.get("workers") or []) else [],
+        "shift_note": next((row for row in shift_rows if "gas smell" in str(row.get("note", "")).lower()), shift_rows[0] if shift_rows else {}),
+    }
+    final_decision = {
+        "zone_id": "ZONE_B",
+        "zone_name": result.get("zone_name"),
+        "compound_risk_score": result["compound_risk_score"],
+        "severity": result["severity"],
+        "decision": "pause_permit_and_evacuate_zone",
+        "recommended_first_action": "Pause hot work permit PTW-1029 and evacuate workers from Zone B.",
+        "fire": bool(fire_smoke_signal.get("fire_detected")),
+        "smoke": bool(fire_smoke_signal.get("smoke_detected")),
+        "message": fire_smoke_signal.get("message", "no_visible_fire_or_smoke_yet"),
+    }
+    domain_context = {
+        "domain_id": domain_answer.get("domain_id"),
+        "domain_name": domain_answer.get("domain_name"),
+        "hazards_considered": domain_answer.get("hazards_considered", []),
+        "recommended_actions": domain_answer.get("recommended_actions", [])[:5],
+        "citations": domain_answer.get("citations", []),
+        "limitations": domain_answer.get("limitations", []),
+        "summary": (
+            "Energy/oil-gas safety context emphasizes hot work control, gas testing, ignition control, "
+            "ventilation reliability, isolation, evacuation, and pressure-system evidence."
+            if domain_id == "energy"
+            else domain_answer.get("answer")
+        ),
+    }
     explanation = (
-        f"{result['explanation']} No fire or smoke is detected yet, which shows SafeTwin AI is intervening before visible emergency conditions begin."
+        f"{result['explanation']} Gas readings are rising but still below hard alarm thresholds. "
+        "Hot work is active, FAN-22 ventilation health is degraded, workers are present, the shift log mentions gas smell, "
+        "and historical incident intelligence shows high potential severity. No fire or smoke is detected yet, which shows "
+        f"SafeTwin AI is intervening before visible emergency conditions begin. Domain mode adds {domain_context['domain_name']} safety context."
     )
+    recommended = list(
+        dict.fromkeys(
+            [
+                "Pause hot work permit PTW-1029",
+                "Evacuate workers from Zone B",
+                "Verify gas test and ventilation status",
+                "Inspect FAN-22",
+                "Review FAN-22 asset health and predicted RUL",
+                "Review similar incident cases",
+                "Preserve CCTV, SCADA, and permit evidence",
+                *result.get("recommended_actions", []),
+            ]
+        )
+    )[:10]
     return {
+        "executive_summary": "SafeTwin AI detected critical compound risk before threshold alarm or visible emergency.",
         "scenario_name": "Coke Oven Compound Risk",
         "zone_id": "ZONE_B",
         "zone_name": result.get("zone_name"),
         "compound_risk_score": result["compound_risk_score"],
         "severity": result["severity"],
+        "final_decision": final_decision,
+        "why_threshold_system_fails": (
+            "A threshold-only SCADA view would not escalate because CO and LEL readings are still below hard alarm limits "
+            "and there is no visible fire or smoke."
+        ),
+        "why_safetwin_catches_it": (
+            "SafeTwin fuses weak signals: SCADA anomaly, rising gas trend, hot work permit, degraded FAN-22 ventilation, "
+            "worker/PPE evidence, shift-log gas smell, predictive asset health, historical incident patterns, and domain safety context."
+        ),
         "scada_mode": scada_mode,
         "scada_source": scada_signal.get("source"),
-        "domain_mode": domain_id,
-        "domain_context": {
-            "domain_id": domain_answer.get("domain_id"),
-            "domain_name": domain_answer.get("domain_name"),
-            "hazards_considered": domain_answer.get("hazards_considered", []),
-            "recommended_actions": domain_answer.get("recommended_actions", [])[:5],
-            "citations": domain_answer.get("citations", []),
-            "limitations": domain_answer.get("limitations", []),
-        },
+        "domain_mode": domain_context,
+        "domain_mode_id": domain_id,
+        "domain_context": domain_context,
+        "domain_assistant_context": domain_context,
         "operational_data_source": operational_data_source,
         "synthetic_data_notice": (
             "Permit-to-work logs, shift logs, worker locations, and plant layout are realistic synthetic operational records for demo because such plant data is proprietary. "
@@ -136,15 +191,10 @@ def final_demo(
             "cctv_fire_smoke": fire_smoke_signal,
             "shift_log": {"source": operational_data_source, "records": shift_rows},
             "domain": inputs.get("domain_context"),
-            "operational_context": {
-                "source": operational_data_source,
-                "zone": zone_context,
-                "active_permit": next((row for row in permit_rows if row.get("permit_id") == "PTW-1029"), permit_rows[0] if permit_rows else {}),
-                "fan_work_order": next((row for row in maintenance_rows if row.get("equipment_id") == "FAN-22"), maintenance_rows[0] if maintenance_rows else {}),
-                "workers_present": worker_rows if (worker_rows := inputs.get("workers") or []) else [],
-                "shift_note": next((row for row in shift_rows if "gas smell" in str(row.get("note", "")).lower()), shift_rows[0] if shift_rows else {}),
-            },
+            "operational_context": operational_context,
         },
+        "operational_context": operational_context,
+        "asset_health": asset_health_signal,
         "incident_intelligence": {
             "similar_incidents_found": incident.get("similar_incidents_found", 0),
             "predicted_critical_risk": incident.get("predicted_critical_risk"),
@@ -153,20 +203,29 @@ def final_demo(
             "top_similar_incidents": incident.get("top_similar_incidents", []),
             "prevention_priority": incident.get("prevention_priority"),
         },
+        "historical_intelligence": {
+            "similar_incidents_found": incident.get("similar_incidents_found", 0),
+            "predicted_critical_risk": incident.get("predicted_critical_risk"),
+            "predicted_potential_level": incident.get("predicted_potential_level"),
+            "pattern_summary": incident.get("pattern_summary"),
+            "top_similar_incidents": incident.get("top_similar_incidents", []),
+            "prevention_priority": incident.get("prevention_priority"),
+        },
         "explanation": explanation,
-        "recommended_actions": list(
-            dict.fromkeys(
-                [
-                    "Pause hot work permit PTW-1029",
-                    "Evacuate workers from Zone B",
-                    "Verify gas test and ventilation status",
-                    "Inspect FAN-22",
-                    "Review FAN-22 asset health and predicted RUL",
-                    "Review similar incident cases",
-                    "Preserve CCTV, SCADA, and permit evidence",
-                    *result.get("recommended_actions", []),
-                ]
-            )
-        )[:10],
+        "recommended_actions": recommended,
+        "audit_trail": [
+            "10:00 CO and LEL begin rising but remain below threshold",
+            "10:05 PTW-1029 hot work active in Zone B",
+            "10:07 FAN-22 ventilation health degraded",
+            "10:10 SCADA anomaly detected from trained TEP baseline",
+            "10:11 workers present in Zone B with CCTV/PPE evidence",
+            "10:13 shift log mentions gas smell near coke oven battery",
+            "10:14 SafeTwin AI escalates to critical before visible fire/smoke",
+        ],
+        "limitations": [
+            "Operational records are synthetic demo records but schema-compatible with real plant uploads.",
+            "Domain assistant citations use the official source manifest and local incident/catalog fallback unless web fetching is run.",
+            "SafeTwin AI is decision support and does not replace certified safety officers or local legal requirements.",
+        ],
         "demo_storyline": read_json("demo_scenario.json")["timeline"],
     }

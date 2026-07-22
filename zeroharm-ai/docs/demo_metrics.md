@@ -1,5 +1,33 @@
 # SafeTwin AI Demo Metrics
 
+## Final Demo Metrics
+
+| Metric | Value |
+|---|---:|
+| TEP SCADA fault-free baseline rows | 80,000 |
+| TEP fault-classifier training rows | 100,000 |
+| TEP SCADA features | 52 |
+| TEP fault classes | 20 |
+| TEP fault classifier accuracy | 0.7595 |
+| Industrial accident descriptions | 425 |
+| Critical-risk classifier accuracy | 0.7570 |
+| Potential-level classifier accuracy | 0.4579, supporting only |
+| Equipment anomaly rows | 7,672 |
+| Equipment anomaly accuracy | 0.9831 |
+| Equipment faulty recall | 0.8497 |
+| Chemical process rows | 777,600 |
+| Chemical fault classifier accuracy | 0.9975 |
+| Chemical time-to-fault MAE | 3.87 minutes |
+| AI4I rows | 10,000 |
+| AI4I failure recall | 0.4412, supporting only |
+| C-MAPSS FD001 train rows | 16,504 |
+| C-MAPSS RUL MAE | 10.8623 cycles |
+| Final compound risk score | about 0.96 |
+| Final severity | critical |
+| Fire/smoke state | no visible fire/smoke yet |
+
+Key proof: a threshold-only system would not escalate because gas readings are below hard alarm thresholds and no fire/smoke is visible. SafeTwin AI escalates because the combined context is dangerous.
+
 ## Industrial Safety Incident Intelligence
 
 - Industrial Safety and Health Analytics accident archive loaded from `data/raw/incidents/archive.zip`.

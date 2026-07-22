@@ -69,6 +69,7 @@ models/chemical_process/
 models/asset_health/
 Downloads/dataverse_files/
 backend/safetwin_events.db
+backend/runtime/
 backend/artifacts/*.joblib
 
 # Logs

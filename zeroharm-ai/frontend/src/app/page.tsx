@@ -76,6 +76,29 @@ type PermitReview = {
   reason: string;
 };
 
+type PermitCreateForm = {
+  permit_type: string;
+  zone_id: string;
+  equipment_id: string;
+  issued_to: string;
+  duration_hours: string;
+  controls: string;
+};
+
+type AuthUser = {
+  user_id: number;
+  username: string;
+  display_name: string;
+  role: "safety_operator" | "safety_supervisor" | "admin";
+};
+
+type LoginResponse = {
+  access_token: string;
+  token_type: string;
+  expires_at: string;
+  user: AuthUser;
+};
+
 type EmergencyPlaybook = {
   status: string;
   zone_id?: string;
@@ -162,17 +185,36 @@ type ChatMessage = {
 };
 
 type DemoRunOutput = {
+  executive_summary?: string;
   scenario_name?: string;
   zone_id: string;
   zone_name?: string;
   compound_risk_score: number;
   severity: string;
   explanation: string;
+  final_decision?: {
+    decision?: string;
+    fire?: boolean;
+    smoke?: boolean;
+    message?: string;
+    recommended_first_action?: string;
+  };
+  why_threshold_system_fails?: string;
+  why_safetwin_catches_it?: string;
   risk_factors: string[];
   recommended_actions: string[];
   evidence?: Record<string, string[]>;
   operational_data_source?: string;
-  domain_mode?: string;
+  domain_mode?: {
+    domain_id?: string;
+    domain_name?: string;
+    hazards_considered?: string[];
+    recommended_actions?: string[];
+    citations?: DomainCitation[];
+    limitations?: string[];
+    summary?: string;
+  };
+  domain_mode_id?: string;
   domain_context?: {
     domain_id?: string;
     domain_name?: string;
@@ -196,6 +238,11 @@ type DemoRunOutput = {
     fire_smoke_risk_score?: number;
   };
   live_signals?: {
+    scada?: {
+      severity?: string;
+      process_risk_score?: number;
+      source?: string;
+    };
     cctv_fire_smoke?: {
       fire_detected: boolean;
       smoke_detected: boolean;
@@ -264,6 +311,31 @@ type DemoRunOutput = {
     prevention_priority?: string | null;
     prevention_priorities?: string[];
   };
+  historical_intelligence?: {
+    incident_pattern_score?: number;
+    similar_incidents_found?: number;
+    predicted_critical_risk?: string | null;
+    predicted_potential_level?: string | null;
+    pattern_summary?: string | null;
+    top_similar_incidents?: Array<{
+      incident_id: number;
+      similarity: number;
+      date?: string;
+      industry_sector?: string;
+      critical_risk?: string;
+      accident_level?: string;
+      potential_accident_level?: string;
+      description?: string;
+      why_similar?: string[];
+    }>;
+    prevention_priority?: string | null;
+    prevention_priorities?: string[];
+  };
+  asset_health?: Record<string, unknown>;
+  domain_assistant_context?: DemoRunOutput["domain_mode"];
+  operational_context?: Record<string, unknown>;
+  audit_trail?: string[];
+  limitations?: string[];
 };
 
 type GasSignal = {
@@ -342,6 +414,7 @@ type DomainAskResponse = {
 };
 
 const API_BASE = process.env.NEXT_PUBLIC_API_BASE_URL ?? "http://127.0.0.1:8000";
+const AUTH_TOKEN_KEY = "safetwin_access_token";
 
 const fallbackDashboard: Dashboard = {
   summary: {
@@ -924,18 +997,29 @@ function TopBar({
   alerts,
   readiness,
   generatedAt,
+  onNavigate,
+  user,
+  onLogout,
 }: {
   alerts: RiskAlert[];
   readiness: Readiness;
-  generatedAt: Date;
+  generatedAt: Date | null;
+  onNavigate: (page: PageId) => void;
+  user: AuthUser;
+  onLogout: () => void;
 }) {
-  const time = new Intl.DateTimeFormat("en-IN", {
-    hour: "2-digit",
-    minute: "2-digit",
-    second: "2-digit",
-    hour12: false,
-    timeZone: "Asia/Kolkata",
-  }).format(generatedAt);
+  const [notificationsOpen, setNotificationsOpen] = useState(false);
+  const [readAlertIds, setReadAlertIds] = useState<string[]>([]);
+  const unreadAlerts = alerts.filter((alert) => !readAlertIds.includes(alert.alert_id));
+  const time = generatedAt
+    ? new Intl.DateTimeFormat("en-IN", {
+        hour: "2-digit",
+        minute: "2-digit",
+        second: "2-digit",
+        hour12: false,
+        timeZone: "Asia/Kolkata",
+      }).format(generatedAt)
+    : "--:--:--";
 
   return (
     <header className="sticky top-0 z-20 border-b border-white/[0.06] bg-[#0d1019]/88 px-4 py-3 backdrop-blur-md sm:px-6">
@@ -978,27 +1062,55 @@ function TopBar({
               key={name}
               type="button"
               aria-label={labelize(name)}
+              aria-expanded={name === "bell" ? notificationsOpen : undefined}
+              onClick={() => {
+                if (name === "bell") setNotificationsOpen((current) => !current);
+                if (name === "search") onNavigate("ai-assistant");
+                if (name === "refresh") window.location.reload();
+              }}
               className="relative rounded-lg p-2 text-slate-400 transition hover:bg-white/[0.06] hover:text-slate-100"
             >
               <Icon name={name} className="h-4 w-4" />
-              {name === "bell" && alerts.length ? (
+              {name === "bell" && unreadAlerts.length ? (
                 <span className="absolute -right-0.5 -top-0.5 flex h-4 w-4 items-center justify-center rounded-full bg-red-500 text-[10px] font-bold text-white">
-                  {alerts.length}
+                  {unreadAlerts.length}
                 </span>
               ) : null}
             </button>
           ))}
-          <div className="hidden items-center gap-2 rounded-lg border border-white/[0.08] bg-white/[0.05] py-1.5 pl-3 pr-2 sm:flex">
+          <button type="button" onClick={onLogout} title="Sign out" className="hidden items-center gap-2 rounded-lg border border-white/[0.08] bg-white/[0.05] py-1.5 pl-3 pr-2 text-left transition hover:border-red-500/30 hover:bg-red-500/10 sm:flex">
             <div className="flex h-6 w-6 items-center justify-center rounded-full bg-gradient-to-br from-blue-400 to-cyan-400">
               <Icon name="user" className="h-3.5 w-3.5 text-white" />
             </div>
             <div className="text-left">
-              <p className="text-xs font-semibold leading-none text-slate-200">Safety Ops</p>
-              <p className="mt-1 text-[10px] text-slate-500">control room</p>
+              <p className="text-xs font-semibold leading-none text-slate-200">{user.display_name}</p>
+              <p className="mt-1 text-[10px] text-slate-500">{labelize(user.role)} · sign out</p>
             </div>
-          </div>
+          </button>
         </div>
       </div>
+      {notificationsOpen ? (
+        <section className="absolute right-4 top-[calc(100%+8px)] z-50 w-[min(430px,calc(100vw-2rem))] overflow-hidden rounded-2xl border border-white/[0.1] bg-[#151a24] shadow-2xl shadow-black/50">
+          <div className="flex items-center justify-between border-b border-white/[0.08] px-4 py-3">
+            <div><h2 className="text-sm font-bold text-white">Safety notifications</h2><p className="mt-1 text-xs text-slate-500">{unreadAlerts.length} unread · {alerts.length} active</p></div>
+            <button type="button" onClick={() => setReadAlertIds(alerts.map((alert) => alert.alert_id))} disabled={!unreadAlerts.length} className="text-xs font-semibold text-blue-300 disabled:text-slate-600">Mark all read</button>
+          </div>
+          <div className="max-h-[460px] overflow-y-auto p-2">
+            {alerts.length ? alerts.map((alert) => {
+              const unread = !readAlertIds.includes(alert.alert_id);
+              return (
+                <button key={alert.alert_id} type="button" onClick={() => { setReadAlertIds((current) => current.includes(alert.alert_id) ? current : [...current, alert.alert_id]); setNotificationsOpen(false); onNavigate("compound-risk"); }} className={`mb-2 w-full rounded-xl border p-4 text-left transition hover:border-blue-500/35 ${unread ? "border-red-500/25 bg-red-500/[0.07]" : "border-white/[0.07] bg-white/[0.03]"}`}>
+                  <div className="flex items-start justify-between gap-3"><span className={`text-xs font-bold uppercase ${alert.severity === "critical" ? "text-red-300" : "text-amber-300"}`}>{alert.severity}</span><span className="font-mono text-xs text-slate-500">{alert.risk_score}%</span></div>
+                  <p className="mt-2 text-sm font-semibold text-slate-100">{alert.title}</p>
+                  <p className="mt-2 text-xs text-slate-500">{alert.zone_name} · {alert.factors.slice(0, 2).join(" · ")}</p>
+                  <p className="mt-3 text-xs leading-5 text-blue-200">{alert.recommended_actions[0] ?? "Open compound-risk details"}</p>
+                </button>
+              );
+            }) : <p className="px-4 py-8 text-center text-sm text-slate-500">No active safety notifications.</p>}
+          </div>
+          <button type="button" onClick={() => { setNotificationsOpen(false); onNavigate("compound-risk"); }} className="w-full border-t border-white/[0.08] px-4 py-3 text-sm font-semibold text-blue-300 hover:bg-white/[0.04]">View all risk alerts</button>
+        </section>
+      ) : null}
     </header>
   );
 }
@@ -1423,16 +1535,57 @@ function initialPageFromHash(): PageId {
 }
 
 function scoreGuideline(question: string, chunk: GuidelineChunk) {
-  const query = question.toLowerCase();
+  const query = question.toLowerCase().replace(/ptw[-\s]?\d*/g, "permit hot work").replace(/fan-?22/g, "equipment maintenance ventilation");
   return chunk.tags.reduce((score, tag) => (query.includes(tag) ? score + 1 : score), 0);
 }
 
-function answerFromGuidelines(question: string) {
+function answerFromGuidelines(question: string, dashboard: Dashboard, emergency: EmergencyPlaybook) {
+  const normalized = question.toLowerCase().trim().replace(/[!?.,]+$/g, "");
+  const greeting = /^(hi|hii+|hey|heyy+|hello|hye|good morning|good afternoon|good evening)$/.test(normalized);
+  if (greeting) {
+    return {
+      content: `Hello. I’m SafeTwin’s plant safety copilot. I can help you inspect the ${dashboard.summary.critical_alerts} current critical alert(s), review permits, explain Zone B evidence, or provide emergency and work-control guidance.\n\nTry asking “Why is Zone B critical?” or “Can PTW-1029 continue?”`,
+      sources: [],
+      includeContext: false,
+    };
+  }
+  if (/^(thanks|thank you|ok|okay|got it)$/.test(normalized)) {
+    return {
+      content: "You’re welcome. Keep the permit paused until gas testing, ventilation, and area authorization are verified. Ask me to inspect a zone, permit, hazard, or response step when needed.",
+      sources: [],
+      includeContext: false,
+    };
+  }
+  if (/(what can you do|help|capabilit)/.test(normalized)) {
+    return {
+      content: "I can explain live compound-risk alerts, review hot-work and confined-space controls, summarize sensor and permit context, recommend immediate response steps, and cite the company safety guidance used. I provide decision support; the shift safety officer remains the operational authority.",
+      sources: ["SafeTwin live operational context", "company_safety_guidelines.pdf | Ingestion index"],
+      includeContext: false,
+    };
+  }
+  if (/(platform status|current (risk|alert|status)|live (risk|alert|status)|zone b|critical alert|risk score)/.test(normalized)) {
+    const topAlert = dashboard.top_alerts[0];
+    return {
+      content: topAlert
+        ? `Current assessment: ${topAlert.zone_name} is ${topAlert.severity.toUpperCase()} at ${topAlert.risk_score}%.\n\nWhy: ${topAlert.factors.join(", ")}.\n\nImmediate decision: ${topAlert.recommended_actions[0] ?? emergency.message}`
+        : "There are no live alert records available from the backend right now. Verify backend connectivity before making an operational decision.",
+      sources: ["Live compound-risk engine", "Operational Data Layer"],
+      includeContext: true,
+    };
+  }
+
   const ranked = guidelineChunks
     .map((chunk) => ({ chunk, score: scoreGuideline(question, chunk) }))
     .sort((a, b) => b.score - a.score);
   const selected = ranked.filter((entry) => entry.score > 0).slice(0, 2).map((entry) => entry.chunk);
-  const chunks = selected.length ? selected : [guidelineChunks[1], guidelineChunks[3]];
+  if (!selected.length) {
+    return {
+      content: "I couldn’t map that request to a plant-safety topic or a current operational record. Please include a zone, permit, asset, hazard, or task—for example: “What is the risk in Zone B?”, “Review PTW-1029”, or “What controls are required for welding?”",
+      sources: [],
+      includeContext: false,
+    };
+  }
+  const chunks = selected;
   const lowerQuestion = question.toLowerCase();
 
   let lead =
@@ -1450,6 +1603,7 @@ function answerFromGuidelines(question: string) {
   return {
     content: `${lead}\n\nGuideline basis: ${chunks.map((chunk) => chunk.text).join(" ")}`,
     sources: chunks.map((chunk) => `${chunk.source} | ${chunk.section}`),
+    includeContext: true,
   };
 }
 
@@ -1874,6 +2028,7 @@ function DigitalTwinPage({
   onRunDemo: () => void;
   onNavigate: (page: PageId) => void;
 }) {
+  const [completedActions, setCompletedActions] = useState<Record<string, boolean>>({});
   const criticalZone = dashboard.highest_risk_zones[0];
   const zoneBGas = gasSignals.signals.filter((signal) => signal.zone_id === "ZONE_B");
   const maxGasRisk = zoneBGas.length ? Math.max(...zoneBGas.map((signal) => signal.gas_risk_score)) : 0.72;
@@ -2036,22 +2191,112 @@ function DigitalTwinPage({
           <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
             <div>
               <p className="text-xs font-semibold uppercase tracking-[0.2em] text-red-300">Live Demo Output</p>
-              <h2 className="mt-2 text-xl font-bold text-white">
-                {demoRun.zone_name ?? demoRun.zone_id} | {demoRun.severity.toUpperCase()} | {Math.round(demoRun.compound_risk_score * 100)}%
+              <h2 className="mt-2 text-2xl font-bold text-white">
+                SafeTwin AI | {demoRun.zone_name ?? demoRun.zone_id}
               </h2>
+              <div className="mt-3 flex flex-wrap items-center gap-3">
+                <span className="rounded-xl border border-red-400/45 bg-red-500/20 px-4 py-2 text-lg font-black tracking-[0.18em] text-red-100">
+                  {demoRun.severity.toUpperCase()}
+                </span>
+                <span className="rounded-xl border border-white/[0.1] bg-white/[0.05] px-4 py-2 font-mono text-lg font-bold text-white">
+                  Score {demoRun.compound_risk_score.toFixed(2)}
+                </span>
+                <span className="rounded-xl border border-blue-500/30 bg-blue-500/10 px-4 py-2 text-sm font-semibold text-blue-200">
+                  {demoRun.domain_mode?.domain_name ?? "Energy / Oil & Gas"}
+                </span>
+                <span className="rounded-xl border border-emerald-500/30 bg-emerald-500/10 px-4 py-2 text-sm font-semibold text-emerald-300">
+                  No visible fire/smoke yet
+                </span>
+              </div>
+              {demoRun.executive_summary ? <p className="mt-3 max-w-5xl text-sm font-semibold leading-7 text-red-100">{demoRun.executive_summary}</p> : null}
               <p className="mt-3 max-w-5xl text-sm leading-7 text-slate-300">{demoRun.explanation}</p>
               <p className="mt-3 inline-flex rounded-full border border-amber-500/25 bg-amber-500/10 px-3 py-1 text-xs font-semibold text-amber-200">
                 Operational records are synthetic but schema-compatible with real plant uploads.
               </p>
             </div>
-            <button
-              type="button"
-              onClick={() => onNavigate("ai-assistant")}
-              className="rounded-lg border border-white/[0.1] bg-white/[0.05] px-4 py-2 text-sm font-semibold text-slate-200 transition hover:border-blue-500/35 hover:bg-blue-500/10"
-            >
-              Ask Assistant
-            </button>
+            <div className="flex flex-wrap gap-2">
+              <button
+                type="button"
+                onClick={() => onNavigate("domain-assistant")}
+                className="rounded-lg border border-blue-500/30 bg-blue-500/10 px-4 py-2 text-sm font-semibold text-blue-100 transition hover:border-blue-500/50 hover:bg-blue-500/15"
+              >
+                Domain Assistant
+              </button>
+              <button
+                type="button"
+                onClick={() => onNavigate("ai-assistant")}
+                className="rounded-lg border border-white/[0.1] bg-white/[0.05] px-4 py-2 text-sm font-semibold text-slate-200 transition hover:border-blue-500/35 hover:bg-blue-500/10"
+              >
+                Guideline Assistant
+              </button>
+            </div>
           </div>
+          <div className="mt-5 grid gap-4 xl:grid-cols-2">
+            <article className="rounded-2xl border border-amber-500/25 bg-amber-500/[0.06] p-5">
+              <p className="text-xs font-semibold uppercase tracking-[0.18em] text-amber-300">Normal Threshold System</p>
+              <ul className="mt-3 space-y-2 text-sm text-slate-300">
+                {["Gas threshold not crossed", "No fire/smoke visible", "Permit system checked separately", "Maintenance system checked separately", "No compound alert"].map((item) => <li key={item} className="flex gap-2"><span className="text-amber-300">—</span>{item}</li>)}
+              </ul>
+            </article>
+            <article className="rounded-2xl border border-emerald-500/25 bg-emerald-500/[0.06] p-5">
+              <p className="text-xs font-semibold uppercase tracking-[0.18em] text-emerald-300">SafeTwin AI</p>
+              <ul className="mt-3 grid gap-2 text-sm text-slate-300 sm:grid-cols-2">
+                {["Detects rising gas trend", "Sees hot work active", "Knows FAN-22 is degraded", "Detects workers present", "Reads shift log gas-smell note", "Finds similar historical incident patterns", "Uses selected domain safety context", "Escalates to critical early"].map((item) => <li key={item} className="flex gap-2"><span className="text-emerald-300">✓</span>{item}</li>)}
+              </ul>
+            </article>
+          </div>
+          <section className="mt-5 rounded-2xl border border-red-500/30 bg-slate-950/35 p-5">
+            <p className="text-xs font-semibold uppercase tracking-[0.18em] text-red-300">What should I do now?</p>
+            <div className="mt-4 grid gap-3 md:grid-cols-2">
+              {["Pause hot work permit PTW-1029", "Evacuate workers from Zone B", "Stop ignition sources", "Verify gas test immediately", "Inspect FAN-22 ventilation fan", "Notify shift safety officer", "Preserve SCADA, CCTV, permit, and shift-log evidence"].map((action) => (
+                <label key={action} className={`flex cursor-pointer items-start gap-3 rounded-xl border px-4 py-3 text-sm transition ${completedActions[action] ? "border-emerald-500/30 bg-emerald-500/10 text-emerald-100" : "border-white/[0.08] bg-white/[0.04] text-slate-200"}`}>
+                  <input type="checkbox" checked={Boolean(completedActions[action])} onChange={() => setCompletedActions((current) => ({ ...current, [action]: !current[action] }))} className="mt-0.5 h-4 w-4 accent-emerald-500" />
+                  <span className={completedActions[action] ? "line-through opacity-70" : ""}>{action}</span>
+                </label>
+              ))}
+            </div>
+          </section>
+          <section className="mt-5 grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
+            {[
+              ["SCADA Process Agent", demoRun.live_signals?.scada?.severity ?? "high", "critical", "TEP process anomaly mapped to Zone B.", "Real trained model · Public dataset"],
+              ["Gas Trend Agent", "rising", "high", "CO/LEL rising below hard alarm thresholds.", "Real trained model · Public dataset"],
+              ["Permit-to-Work", "active", "critical", "PTW-1029 authorizes hot work in Zone B.", "Synthetic demo data"],
+              ["FAN-22 Asset Health", "degraded", "high", "Ventilation fan has low RUL and elevated failure risk.", "Real trained model · Public dataset"],
+              ["CCTV/PPE", "workers present", "high", "Workers and a PPE issue detected in the exposure zone.", "Fallback mode"],
+              ["Fire/Smoke Vision", "clear", "info", "Fire false; smoke false—precursor intervention.", "Fallback mode"],
+              ["Shift Log", "gas smell", "high", "Handover note reports gas smell near battery area.", "Synthetic demo data"],
+              ["Incident Intelligence", `${demoRun.incident_intelligence?.similar_incidents_found ?? 5} similar`, "high", "Historical cases indicate high potential severity.", "Historical incident seed · Public dataset"],
+              ["Domain Safety Assistant", demoRun.domain_mode?.domain_name ?? "Energy", "advisory", "Hot-work, gas, ignition, and ventilation controls applied.", "Official source manifest"],
+              ["Operational Data Source", "demo ready", "context", "Permits, workers, equipment, work orders, and logs joined.", "Synthetic demo data · User upload supported"],
+            ].map(([label, status, severity, evidence, source]) => (
+              <details key={label} className="group rounded-xl border border-white/[0.08] bg-white/[0.04] p-4 open:border-blue-500/30">
+                <summary className="cursor-pointer list-none">
+                  <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-slate-500">{label}</p>
+                  <div className="mt-2 flex items-center justify-between gap-2"><p className="text-sm font-bold text-white">{status}</p><span className="rounded-full bg-white/[0.06] px-2 py-1 text-[10px] uppercase text-slate-400">{severity}</span></div>
+                  <p className="mt-2 text-xs leading-5 text-slate-400">{evidence}</p>
+                </summary>
+                <div className="mt-3 border-t border-white/[0.08] pt-3"><p className="text-[11px] uppercase tracking-wide text-blue-300">{source}</p><p className="mt-2 text-xs text-slate-500">Expand/collapse preserves a compact operator view while keeping evidence provenance available.</p></div>
+              </details>
+            ))}
+          </section>
+          <section className="mt-5 grid gap-4 xl:grid-cols-2">
+            <article className="rounded-2xl border border-blue-500/25 bg-blue-500/[0.05] p-5">
+              <p className="text-xs font-semibold uppercase tracking-[0.18em] text-blue-300">Zone B detail</p>
+              <h3 className="mt-2 text-lg font-bold text-white">Coke Oven Battery Area</h3>
+              <div className="mt-4 grid gap-2 text-sm text-slate-300 sm:grid-cols-2">
+                <p>Zone: <span className="text-white">ZONE_B · process hazard zone</span></p><p>Risk: <span className="font-mono text-red-300">{demoRun.compound_risk_score.toFixed(2)} critical</span></p>
+                <p>Permit: <span className="text-white">PTW-1029 active hot work</span></p><p>Equipment: <span className="text-white">FAN-22 work order open</span></p>
+                <p>Workers: <span className="text-white">{demoRun.live_signals?.operational_context?.workers_present?.length ?? 2} present</span></p><p>Shift note: <span className="text-white">Gas smell reported</span></p>
+              </div>
+              <p className="mt-4 rounded-lg border border-red-500/20 bg-red-500/10 p-3 text-sm text-red-100">Pause PTW-1029, evacuate Zone B, remove ignition sources, verify gas, and inspect FAN-22.</p>
+            </article>
+            <article className="rounded-2xl border border-white/[0.08] bg-white/[0.035] p-5">
+              <p className="text-xs font-semibold uppercase tracking-[0.18em] text-slate-400">Audit & evidence timeline</p>
+              <ol className="mt-4 space-y-3 border-l border-blue-500/30 pl-5 text-sm text-slate-300">
+                {["10:00 Gas trend rising", "10:05 PTW-1029 active", "10:07 FAN-22 maintenance issue", "10:10 SCADA anomaly", "10:11 Workers entered Zone B", "10:12 PPE issue detected", "10:13 Shift log reports gas smell", "10:14 SafeTwin marks critical"].map((event, index) => <li key={event} className="relative"><span className={`absolute -left-[25px] top-1 h-2 w-2 rounded-full ${index === 7 ? "bg-red-400" : "bg-blue-400"}`} />{event}</li>)}
+              </ol>
+            </article>
+          </section>
           <div className="mt-5 grid gap-4 xl:grid-cols-2">
             <div>
               <h3 className="text-sm font-semibold text-slate-200">Risk Factors</h3>
@@ -2460,20 +2705,108 @@ function IncidentTimelinePage({ dashboard, emergency }: { dashboard: Dashboard; 
   );
 }
 
-function PermitIntelligencePage({ permits }: { permits: PermitReview[] }) {
+function PermitIntelligencePage({ permits, onRefresh }: { permits: PermitReview[]; onRefresh: () => Promise<void> }) {
+  const [showCreate, setShowCreate] = useState(false);
+  const [busyPermit, setBusyPermit] = useState("");
+  const [actionStatus, setActionStatus] = useState("");
+  const [form, setForm] = useState<PermitCreateForm>({ permit_type: "hot_work", zone_id: "Z-COB-01", equipment_id: "", issued_to: "", duration_hours: "4", controls: "gas_test, fire_watch" });
+  const activePermits = permits.filter((permit) => permit.status === "active");
+
+  async function apiAction(path: string, method: "POST" | "PATCH", body: Record<string, unknown>) {
+    const token = window.localStorage.getItem(AUTH_TOKEN_KEY);
+    const response = await fetch(`${API_BASE}${path}`, { method, headers: { "Content-Type": "application/json", ...(token ? { Authorization: `Bearer ${token}` } : {}) }, body: JSON.stringify(body) });
+    const payload = await response.json().catch(() => ({}));
+    if (!response.ok) throw new Error(typeof payload.detail === "string" ? payload.detail : `Request failed (${response.status})`);
+    return payload as { status?: string; permit?: { permit_id?: string; valid_to?: string } };
+  }
+
+  async function createPermit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    setBusyPermit("create");
+    setActionStatus("");
+    try {
+      const payload = await apiAction("/api/permits", "POST", {
+        ...form,
+        duration_hours: Number(form.duration_hours),
+        controls: form.controls.split(",").map((item) => item.trim()).filter(Boolean),
+      });
+      await onRefresh();
+      setActionStatus(`Permit ${payload.permit?.permit_id ?? ""} created and persisted.`);
+      setShowCreate(false);
+      setForm((current) => ({ ...current, equipment_id: "", issued_to: "" }));
+    } catch (error) {
+      setActionStatus(`Create failed: ${error instanceof Error ? error.message : "unknown error"}`);
+    } finally {
+      setBusyPermit("");
+    }
+  }
+
+  async function extendPermit(permit: PermitReview) {
+    const hoursText = window.prompt(`Extension hours for ${permit.permit_id} (maximum 12):`, "2");
+    if (hoursText === null) return;
+    const hours = Number(hoursText);
+    if (!Number.isFinite(hours) || hours <= 0 || hours > 12) {
+      setActionStatus("Extension failed: enter a number from 0.1 to 12 hours.");
+      return;
+    }
+    const approvedBy = window.prompt("Supervisor approving this extension:", "Shift Safety Officer");
+    if (!approvedBy?.trim()) return;
+    setBusyPermit(permit.permit_id);
+    try {
+      const payload = await apiAction(`/api/permits/${encodeURIComponent(permit.permit_id)}/extend`, "PATCH", { hours, approved_by: approvedBy.trim() });
+      await onRefresh();
+      setActionStatus(`${permit.permit_id} extended by ${hours} hour(s). New expiry: ${payload.permit?.valid_to ? new Date(payload.permit.valid_to).toLocaleString("en-IN") : "saved"}.`);
+    } catch (error) {
+      setActionStatus(`Extension failed: ${error instanceof Error ? error.message : "unknown error"}`);
+    } finally {
+      setBusyPermit("");
+    }
+  }
+
+  async function suspendPermit(permit: PermitReview) {
+    const reason = window.prompt(`Reason for suspending ${permit.permit_id}:`, permit.risk_status !== "normal" ? "Unsafe compound-risk overlap" : "Supervisor stop-work decision");
+    if (!reason?.trim()) return;
+    if (!window.confirm(`Suspend ${permit.permit_id} immediately?`)) return;
+    setBusyPermit(permit.permit_id);
+    try {
+      await apiAction(`/api/permits/${encodeURIComponent(permit.permit_id)}/suspend`, "PATCH", { reason: reason.trim(), suspended_by: "Shift Safety Officer" });
+      await onRefresh();
+      setActionStatus(`${permit.permit_id} suspended and audit trail saved.`);
+    } catch (error) {
+      setActionStatus(`Suspension failed: ${error instanceof Error ? error.message : "unknown error"}`);
+    } finally {
+      setBusyPermit("");
+    }
+  }
+
   return (
     <div className="space-y-6">
       <PageHeader
         eyebrow="Permit To Work"
         title="Permit Intelligence Dashboard"
         description="Active permits, conflict detection, expiry risk, and risk-aware recommendations."
-        action={<button type="button" className="rounded-lg bg-blue-600 px-4 py-2 text-sm font-semibold text-white shadow-lg shadow-blue-600/20">+ New Permit</button>}
+        action={<button type="button" onClick={() => setShowCreate((current) => !current)} className="rounded-lg bg-blue-600 px-4 py-2 text-sm font-semibold text-white shadow-lg shadow-blue-600/20">{showCreate ? "Cancel" : "+ New Permit"}</button>}
       />
+      {showCreate ? (
+        <form onSubmit={createPermit} className="glass-card border-blue-500/30 bg-blue-500/[0.05] p-5">
+          <div className="flex items-center justify-between gap-4"><div><h2 className="text-lg font-bold text-white">Create permit to work</h2><p className="mt-1 text-sm text-slate-400">Validated against configured plant zones and persisted by the backend.</p></div><span className="rounded-full border border-amber-500/25 bg-amber-500/10 px-3 py-1 text-xs text-amber-200">Supervisor authorization required</span></div>
+          <div className="mt-5 grid gap-4 md:grid-cols-2 xl:grid-cols-3">
+            <label className="text-xs text-slate-400">Permit type<select value={form.permit_type} onChange={(event) => setForm({ ...form, permit_type: event.target.value })} className="mt-2 w-full rounded-lg border border-white/[0.1] bg-[#151a24] px-3 py-2 text-sm text-white"><option value="hot_work">Hot work</option><option value="confined_space">Confined space</option><option value="electrical_isolation">Electrical isolation</option><option value="work_at_height">Work at height</option><option value="maintenance">Maintenance</option></select></label>
+            <label className="text-xs text-slate-400">Plant zone<select value={form.zone_id} onChange={(event) => setForm({ ...form, zone_id: event.target.value })} className="mt-2 w-full rounded-lg border border-white/[0.1] bg-[#151a24] px-3 py-2 text-sm text-white"><option value="Z-COB-01">Coke Oven Battery 4</option><option value="Z-TNK-02">Tank Farm Block B</option><option value="Z-UTL-03">Utilities Boiler House</option><option value="Z-CCR-04">Central Control Room</option></select></label>
+            <label className="text-xs text-slate-400">Equipment ID<input required value={form.equipment_id} onChange={(event) => setForm({ ...form, equipment_id: event.target.value })} placeholder="e.g. FAN-22" className="mt-2 w-full rounded-lg border border-white/[0.1] bg-white/[0.04] px-3 py-2 text-sm text-white" /></label>
+            <label className="text-xs text-slate-400">Issued to<input required value={form.issued_to} onChange={(event) => setForm({ ...form, issued_to: event.target.value })} placeholder="Team or contractor" className="mt-2 w-full rounded-lg border border-white/[0.1] bg-white/[0.04] px-3 py-2 text-sm text-white" /></label>
+            <label className="text-xs text-slate-400">Duration (hours)<input required type="number" min="0.5" max="24" step="0.5" value={form.duration_hours} onChange={(event) => setForm({ ...form, duration_hours: event.target.value })} className="mt-2 w-full rounded-lg border border-white/[0.1] bg-white/[0.04] px-3 py-2 text-sm text-white" /></label>
+            <label className="text-xs text-slate-400">Controls (comma-separated)<input required value={form.controls} onChange={(event) => setForm({ ...form, controls: event.target.value })} className="mt-2 w-full rounded-lg border border-white/[0.1] bg-white/[0.04] px-3 py-2 text-sm text-white" /></label>
+          </div>
+          <button disabled={busyPermit === "create"} type="submit" className="mt-5 rounded-lg bg-blue-600 px-5 py-2.5 text-sm font-semibold text-white disabled:opacity-50">{busyPermit === "create" ? "Creating…" : "Create and activate permit"}</button>
+        </form>
+      ) : null}
+      {actionStatus ? <div role="status" className={`rounded-xl border px-4 py-3 text-sm ${actionStatus.includes("failed") ? "border-red-500/30 bg-red-500/10 text-red-200" : "border-emerald-500/30 bg-emerald-500/10 text-emerald-200"}`}>{actionStatus}</div> : null}
       <section className="grid gap-4 sm:grid-cols-4">
-        <MetricCard label="Active Permits" value={permits.length} detail="Currently evaluated" icon="permit" tone="emerald" />
-        <MetricCard label="Needs Review" value={permits.filter((permit) => permit.risk_status !== "safe").length} detail="AI recommends supervisor action" icon="alert" tone="amber" />
-        <MetricCard label="Conflicts" value={permits.filter((permit) => permit.recommendation.includes("freeze")).length} detail="Permit-zone conflicts" icon="alert" tone="red" />
-        <MetricCard label="Approved" value={permits.filter((permit) => permit.status === "active").length} detail="Running work packages" icon="shield" tone="blue" />
+        <MetricCard label="Active Permits" value={activePermits.length} detail="Currently evaluated" icon="permit" tone="emerald" />
+        <MetricCard label="Needs Review" value={activePermits.filter((permit) => permit.risk_status !== "normal").length} detail="AI recommends supervisor action" icon="alert" tone="amber" />
+        <MetricCard label="Conflicts" value={activePermits.filter((permit) => permit.recommendation.includes("pause")).length} detail="Permit-zone conflicts" icon="alert" tone="red" />
+        <MetricCard label="Approved" value={activePermits.filter((permit) => permit.risk_status === "normal").length} detail="Running work packages" icon="shield" tone="blue" />
       </section>
       <section className="grid gap-5 xl:grid-cols-2">
         {permits.length ? (
@@ -2492,8 +2825,8 @@ function PermitIntelligencePage({ permits }: { permits: PermitReview[] }) {
                 </div>
                 <p className="mt-5 text-sm leading-6 text-slate-400">{permit.reason}</p>
                 <div className="mt-5 grid gap-3 sm:grid-cols-2">
-                  <button type="button" className="rounded-lg bg-white/[0.06] px-4 py-2 text-sm font-semibold text-slate-200">Extend</button>
-                  <button type="button" className="rounded-lg bg-red-600 px-4 py-2 text-sm font-semibold text-white">Suspend</button>
+                  <button type="button" disabled={permit.status !== "active" || busyPermit === permit.permit_id} onClick={() => extendPermit(permit)} className="rounded-lg bg-white/[0.06] px-4 py-2 text-sm font-semibold text-slate-200 disabled:cursor-not-allowed disabled:opacity-40">Extend</button>
+                  <button type="button" disabled={permit.status !== "active" || busyPermit === permit.permit_id} onClick={() => suspendPermit(permit)} className="rounded-lg bg-red-600 px-4 py-2 text-sm font-semibold text-white disabled:cursor-not-allowed disabled:opacity-40">{busyPermit === permit.permit_id ? "Saving…" : permit.status === "active" ? "Suspend" : labelize(permit.status)}</button>
                 </div>
               </article>
             );
@@ -2716,8 +3049,45 @@ function SensorMonitorPage({
 }
 
 function CompliancePage({ quality, dashboard, safetyIndex }: { quality: DataQuality; dashboard: Dashboard; safetyIndex: number }) {
+  const [reportStatus, setReportStatus] = useState("");
   const modelEntries = Object.entries(dashboard.models);
   const dataStreams = Object.entries(quality.streams);
+
+  function generateAuditReport() {
+    try {
+      const generatedAt = new Date();
+      const escapeHtml = (value: unknown) =>
+        String(value ?? "")
+          .replaceAll("&", "&amp;")
+          .replaceAll("<", "&lt;")
+          .replaceAll(">", "&gt;")
+          .replaceAll('"', "&quot;")
+          .replaceAll("'", "&#039;");
+      const modelRows = modelEntries
+        .map(([key, model]) => `<tr><td>${escapeHtml(labelize(key))}</td><td>${model.trained || model.detector_trained ? "Ready" : "Pending"}</td><td>${escapeHtml(formatAccuracy(model.accuracy))}</td></tr>`)
+        .join("");
+      const streamRows = dataStreams.length
+        ? dataStreams.map(([name, stream]) => `<tr><td>${escapeHtml(labelize(name))}</td><td>${stream.records}</td><td>${stream.records_with_missing_fields ? `${stream.records_with_missing_fields} missing` : "Healthy"}</td></tr>`).join("")
+        : '<tr><td colspan="3">No data-quality streams were returned by the backend.</td></tr>';
+      const alertRows = dashboard.top_alerts.length
+        ? dashboard.top_alerts.map((alert) => `<tr><td>${escapeHtml(alert.zone_name)}</td><td>${escapeHtml(alert.severity.toUpperCase())}</td><td>${alert.risk_score}%</td><td>${escapeHtml(alert.title)}</td></tr>`).join("")
+        : '<tr><td colspan="4">No active alert records.</td></tr>';
+      const html = `<!doctype html><html lang="en"><head><meta charset="utf-8"><title>SafeTwin AI Audit Report</title><style>body{font-family:Arial,sans-serif;color:#172033;max-width:1100px;margin:40px auto;padding:0 24px}h1{margin-bottom:4px}h2{margin-top:32px;border-bottom:2px solid #dce3ed;padding-bottom:8px}.meta,.notice{color:#526079}.score{display:inline-block;padding:12px 18px;border-radius:8px;background:#fff3d6;font-size:24px;font-weight:700}table{width:100%;border-collapse:collapse;margin-top:12px}th,td{text-align:left;border:1px solid #dce3ed;padding:10px;vertical-align:top}th{background:#f2f5f9}.critical{color:#b42318;font-weight:700}.footer{margin-top:40px;padding-top:16px;border-top:1px solid #dce3ed;font-size:12px;color:#667085}</style></head><body><h1>SafeTwin AI Compliance Audit Report</h1><p class="meta">Report ID: ZH-${generatedAt.getTime()}<br>Generated: ${escapeHtml(generatedAt.toLocaleString("en-IN", { timeZone: "Asia/Kolkata" }))} IST<br>Scope: Current dashboard snapshot</p><h2>Executive Summary</h2><p class="score">${safetyIndex}/100 — ${safetyIndex > 80 ? "Compliant" : "Partially Compliant"}</p><p>Active alerts: <strong>${dashboard.summary.active_alerts}</strong> &nbsp; Critical alerts: <strong class="critical">${dashboard.summary.critical_alerts}</strong> &nbsp; Active permits: <strong>${dashboard.summary.active_permits}</strong></p><h2>Active Risk Findings</h2><table><thead><tr><th>Zone</th><th>Severity</th><th>Risk</th><th>Finding</th></tr></thead><tbody>${alertRows}</tbody></table><h2>Model Registry</h2><table><thead><tr><th>Agent / Model</th><th>Readiness</th><th>Accuracy Signal</th></tr></thead><tbody>${modelRows}</tbody></table><h2>Data Quality</h2><table><thead><tr><th>Stream</th><th>Records</th><th>Validation</th></tr></thead><tbody>${streamRows}</tbody></table><h2>Governance Statement</h2><p class="notice">Mapped for decision support against OISD, Factory Act, DGMS, and OSHA-style controls. This report records the SafeTwin dashboard state and does not constitute regulatory certification. Findings must be reviewed by the authorized safety officer and verified against site procedures and applicable law.</p><p class="footer">Generated locally by SafeTwin AI. Preserve with related SCADA, CCTV, permit-to-work, maintenance, and shift-log evidence.</p></body></html>`;
+      const blob = new Blob([html], { type: "text/html;charset=utf-8" });
+      const url = URL.createObjectURL(blob);
+      const fileName = `safetwin-audit-${generatedAt.toISOString().replaceAll(":", "-").slice(0, 19)}.html`;
+      const link = document.createElement("a");
+      link.href = url;
+      link.download = fileName;
+      document.body.appendChild(link);
+      link.click();
+      link.remove();
+      window.setTimeout(() => URL.revokeObjectURL(url), 1000);
+      setReportStatus(`Audit report generated: ${fileName}`);
+    } catch (error) {
+      setReportStatus(`Could not generate report: ${error instanceof Error ? error.message : "unknown browser error"}`);
+    }
+  }
 
   return (
     <div className="space-y-6">
@@ -2725,8 +3095,9 @@ function CompliancePage({ quality, dashboard, safetyIndex }: { quality: DataQual
         eyebrow="Governance"
         title="Compliance Dashboard"
         description="OISD, Factory Act, DGMS, and OSHA-style controls mapped to data quality and model readiness."
-        action={<button type="button" className="rounded-lg bg-blue-600 px-4 py-2 text-sm font-semibold text-white">Generate Audit Report</button>}
+        action={<button type="button" onClick={generateAuditReport} className="rounded-lg bg-blue-600 px-4 py-2 text-sm font-semibold text-white transition hover:bg-blue-500">Generate Audit Report</button>}
       />
+      {reportStatus ? <div role="status" className="rounded-xl border border-emerald-500/25 bg-emerald-500/10 px-4 py-3 text-sm text-emerald-200">{reportStatus}</div> : null}
       <section className="grid gap-5 xl:grid-cols-[0.8fr_1.2fr_0.8fr]">
         <section className="glass-card flex flex-col items-center justify-center p-6">
           <ProgressRing value={safetyIndex} color={safetyIndex > 75 ? "#10b981" : "#f59e0b"} label="Compliance readiness" />
@@ -2999,6 +3370,9 @@ function DomainSafetyAssistantPage({ demoRun }: { demoRun: DemoRunOutput | null 
               </div>
             </article>
           ) : null}
+          <p className="rounded-xl border border-amber-500/20 bg-amber-500/[0.06] px-4 py-3 text-xs leading-5 text-amber-100/80">
+            Decision-support disclaimer: SafeTwin AI does not replace certified safety officers, site procedures, emergency command, or applicable legal requirements. Verify recommendations before operational action.
+          </p>
         </section>
       </section>
     </div>
@@ -3026,13 +3400,13 @@ function AIAssistantPage({ dashboard, emergency }: { dashboard: Dashboard; emerg
   function submitQuestion(question: string) {
     const trimmed = question.trim();
     if (!trimmed) return;
-    const answer = answerFromGuidelines(trimmed);
+    const answer = answerFromGuidelines(trimmed, dashboard, emergency);
     setMessages((current) => [
       ...current,
       { role: "user", content: trimmed },
       {
         role: "assistant",
-        content: `${answer.content}\n\nCurrent platform context: ${dashboard.summary.critical_alerts} critical alert(s), ${dashboard.summary.active_permits} active permit(s), emergency state is ${labelize(emergency.status)}.`,
+        content: `${answer.content}${answer.includeContext ? `\n\nCurrent platform context: ${dashboard.summary.critical_alerts} critical alert(s), ${dashboard.summary.active_permits} active permit(s), emergency state is ${labelize(emergency.status)}.` : ""}`,
         sources: answer.sources,
       },
     ]);
@@ -3046,7 +3420,7 @@ function AIAssistantPage({ dashboard, emergency }: { dashboard: Dashboard; emerg
 
   return (
     <div className="space-y-6">
-      <PageHeader eyebrow="Guideline RAG" title="AI Safety Assistant" description="Chat over the ingested company guideline PDF with live plant context attached." />
+      <PageHeader eyebrow="Operational Safety Copilot" title="AI Safety Assistant" description="Intent-aware decision support grounded in live plant risk, permits, emergency state, and indexed company guidance." />
       <section className="grid gap-5 xl:grid-cols-[minmax(0,1fr)_340px]">
         <section className="glass-card flex min-h-[620px] flex-col overflow-hidden">
           <div className="flex items-center justify-between border-b border-white/[0.06] px-5 py-4">
@@ -3056,11 +3430,11 @@ function AIAssistantPage({ dashboard, emergency }: { dashboard: Dashboard; emerg
               </div>
               <div>
                 <h2 className="text-sm font-semibold text-slate-100">ZeroHarm AI Safety Assistant</h2>
-                <p className="mt-1 text-xs text-slate-500">company_safety_guidelines.pdf indexed locally</p>
+                <p className="mt-1 text-xs text-slate-500">Live plant context + indexed safety guidance</p>
               </div>
             </div>
             <span className="flex items-center gap-2 rounded-full border border-emerald-500/25 bg-emerald-500/10 px-3 py-1 text-xs font-semibold text-emerald-300">
-              <StatusDot /> RAG Active
+              <StatusDot /> Context Active
             </span>
           </div>
 
@@ -3128,7 +3502,52 @@ function AIAssistantPage({ dashboard, emergency }: { dashboard: Dashboard; emerg
   );
 }
 
+function LoginPage({ onAuthenticated }: { onAuthenticated: (payload: LoginResponse) => void }) {
+  const [username, setUsername] = useState("safety.admin");
+  const [password, setPassword] = useState("");
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState("");
+
+  async function submitLogin(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    setLoading(true);
+    setError("");
+    try {
+      const response = await fetch(`${API_BASE}/api/auth/login`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ username: username.trim(), password }),
+      });
+      const payload = await response.json().catch(() => ({}));
+      if (!response.ok) throw new Error(typeof payload.detail === "string" ? payload.detail : `Login failed (${response.status})`);
+      onAuthenticated(payload as LoginResponse);
+    } catch (loginError) {
+      setError(loginError instanceof Error ? loginError.message : "Unable to connect to authentication service.");
+    } finally {
+      setLoading(false);
+    }
+  }
+
+  return (
+    <main className="flex min-h-screen items-center justify-center bg-[#0d1019] bg-grid px-4 text-slate-100">
+      <section className="w-full max-w-md rounded-3xl border border-white/[0.1] bg-[#151a24]/95 p-7 shadow-2xl shadow-black/50">
+        <div className="flex items-center gap-4"><div className="flex h-14 w-14 items-center justify-center rounded-2xl bg-gradient-to-br from-blue-500 to-cyan-400"><Icon name="shield" className="h-7 w-7 text-white" /></div><div><p className="text-xs font-bold uppercase tracking-[0.2em] text-cyan-300">SafeTwin AI</p><h1 className="mt-1 text-2xl font-bold text-white">Safety Operations Login</h1></div></div>
+        <p className="mt-5 text-sm leading-6 text-slate-400">Authorized access for plant safety operators, supervisors, and administrators. Permit actions are recorded against your authenticated identity.</p>
+        <form onSubmit={submitLogin} className="mt-6 space-y-4">
+          <label className="block text-xs font-semibold text-slate-400">Username<input autoComplete="username" required value={username} onChange={(event) => setUsername(event.target.value)} className="mt-2 w-full rounded-xl border border-white/[0.1] bg-white/[0.05] px-4 py-3 text-sm text-white outline-none focus:border-blue-500/50" /></label>
+          <label className="block text-xs font-semibold text-slate-400">Password<input type="password" autoComplete="current-password" required minLength={8} value={password} onChange={(event) => setPassword(event.target.value)} className="mt-2 w-full rounded-xl border border-white/[0.1] bg-white/[0.05] px-4 py-3 text-sm text-white outline-none focus:border-blue-500/50" /></label>
+          {error ? <p role="alert" className="rounded-xl border border-red-500/30 bg-red-500/10 px-4 py-3 text-sm text-red-200">{error}</p> : null}
+          <button disabled={loading} className="w-full rounded-xl bg-blue-600 px-4 py-3 text-sm font-bold text-white transition hover:bg-blue-500 disabled:opacity-50">{loading ? "Authenticating…" : "Sign in to control room"}</button>
+        </form>
+        <div className="mt-5 rounded-xl border border-amber-500/20 bg-amber-500/[0.06] p-3 text-xs leading-5 text-amber-100/75">Initial local login: <span className="font-mono text-amber-200">safety.admin</span> / <span className="font-mono text-amber-200">SafeTwin@2026</span>. Set <span className="font-mono">SAFETWIN_BOOTSTRAP_PASSWORD</span> before first launch for deployment.</div>
+      </section>
+    </main>
+  );
+}
+
 export default function Home() {
+  const [authUser, setAuthUser] = useState<AuthUser | null>(null);
+  const [authChecking, setAuthChecking] = useState(true);
   const [dashboard, setDashboard] = useState<Dashboard>(fallbackDashboard);
   const [permits, setPermits] = useState<PermitReview[]>(fallbackPermits);
   const [emergency, setEmergency] = useState<EmergencyPlaybook>(fallbackEmergency);
@@ -3139,8 +3558,31 @@ export default function Home() {
   const [gasSignals, setGasSignals] = useState<GasSignalsResponse>(fallbackGasSignals);
   const [scadaSignal, setScadaSignal] = useState<ScadaSignal>(fallbackScadaSignal);
   const [operations, setOperations] = useState<OperationsSummary>(fallbackOperationsSummary);
-  const [generatedAt, setGeneratedAt] = useState(() => new Date());
-  const [activeSection, setActiveSection] = useState<PageId>(() => initialPageFromHash());
+  const [generatedAt, setGeneratedAt] = useState<Date | null>(null);
+  // Keep the server and the browser's first render identical. The URL hash is
+  // applied by the client-only navigation effect after hydration.
+  const [activeSection, setActiveSection] = useState<PageId>("executive-dashboard");
+
+  useEffect(() => {
+    const token = window.localStorage.getItem(AUTH_TOKEN_KEY);
+    if (!token) {
+      setAuthChecking(false);
+      return;
+    }
+    fetch(`${API_BASE}/api/auth/me`, { headers: { Authorization: `Bearer ${token}` } })
+      .then(async (response) => {
+        if (!response.ok) throw new Error("Session expired");
+        setAuthUser((await response.json()) as AuthUser);
+      })
+      .catch(() => window.localStorage.removeItem(AUTH_TOKEN_KEY))
+      .finally(() => setAuthChecking(false));
+  }, []);
+
+  useEffect(() => {
+    setGeneratedAt(new Date());
+    const clockInterval = window.setInterval(() => setGeneratedAt(new Date()), 1000);
+    return () => window.clearInterval(clockInterval);
+  }, []);
 
   useEffect(() => {
     let active = true;
@@ -3201,8 +3643,29 @@ export default function Home() {
     }
   }
 
+  async function refreshPermits() {
+    const nextPermits = await getJson<PermitReview[] | null>("/api/permits/intelligence", null);
+    if (!nextPermits) throw new Error("Permit service is unavailable. Check that the FastAPI backend is running.");
+    setPermits(nextPermits);
+  }
+
+  function completeLogin(payload: LoginResponse) {
+    window.localStorage.setItem(AUTH_TOKEN_KEY, payload.access_token);
+    setAuthUser(payload.user);
+  }
+
+  async function logout() {
+    const token = window.localStorage.getItem(AUTH_TOKEN_KEY);
+    try {
+      if (token) await fetch(`${API_BASE}/api/auth/logout`, { method: "POST", headers: { Authorization: `Bearer ${token}` } });
+    } finally {
+      window.localStorage.removeItem(AUTH_TOKEN_KEY);
+      setAuthUser(null);
+    }
+  }
+
   async function runDemoScenario() {
-    const result = await getJson<DemoRunOutput | null>("/api/demo/final?scada_mode=trained&anomaly_only=true", null);
+    const result = await getJson<DemoRunOutput | null>("/api/demo/final?scada_mode=trained&anomaly_only=true&domain=energy", null);
     setDemoRun(result);
     setActiveSection("digital-twin");
     if (typeof window !== "undefined") {
@@ -3241,7 +3704,7 @@ export default function Home() {
       case "incident-timeline":
         return <IncidentTimelinePage dashboard={dashboard} emergency={emergency} />;
       case "permit-intelligence":
-        return <PermitIntelligencePage permits={permits} />;
+        return <PermitIntelligencePage permits={permits} onRefresh={refreshPermits} />;
       case "operational-data":
         return <OperationalDataPage operations={operations} />;
       case "sensor-monitor":
@@ -3269,12 +3732,17 @@ export default function Home() {
     }
   })();
 
+  if (authChecking) {
+    return <main className="flex min-h-screen items-center justify-center bg-[#0d1019] text-sm text-slate-400"><span className="rounded-xl border border-white/[0.08] bg-white/[0.04] px-5 py-3">Restoring secure session…</span></main>;
+  }
+  if (!authUser) return <LoginPage onAuthenticated={completeLogin} />;
+
   return (
     <main className="min-h-screen overflow-hidden bg-[#0d1019] text-slate-100">
       <div className="flex min-h-screen bg-grid">
         <Sidebar activeSection={activeSection} criticalAlerts={dashboard.summary.critical_alerts} readiness={readiness} onNavigate={navigateTo} />
         <div className="min-w-0 flex-1 lg:pl-80">
-          <TopBar alerts={dashboard.top_alerts} readiness={readiness} generatedAt={generatedAt} />
+          <TopBar alerts={dashboard.top_alerts} readiness={readiness} generatedAt={generatedAt} onNavigate={navigateTo} user={authUser} onLogout={logout} />
           <MobileNav activeSection={activeSection} criticalAlerts={dashboard.summary.critical_alerts} onNavigate={navigateTo} />
           <div className="mx-auto max-w-[1680px] px-4 py-5 sm:px-6">{activePage}</div>
         </div>
