@@ -6,6 +6,147 @@ SafeTwin AI is the demo/product angle inside this repo: a compound industrial ri
 
 Current status: feature-complete hackathon submission prototype. The project contains a runnable frontend dashboard, a FastAPI backend, trained/supporting intelligence agents, synthetic plant data shaped for real-world ingestion, and final presentation docs.
 
+## Live Deployment
+
+| Service | URL | Purpose |
+| --- | --- | --- |
+| SafeTwin AI frontend | [https://zero-harm-ai-tsia-bwjwfxxsa.vercel.app/](https://zero-harm-ai-tsia-bwjwfxxsa.vercel.app/) | Operator dashboard, permit workflow, notifications, safety assistants, and audit reporting |
+| SafeTwin AI backend | [https://zeroharm-ai-1.onrender.com/](https://zeroharm-ai-1.onrender.com/) | FastAPI application and safety intelligence APIs |
+| Backend API documentation | [https://zeroharm-ai-1.onrender.com/docs](https://zeroharm-ai-1.onrender.com/docs) | Interactive OpenAPI documentation |
+
+> The frontend must be configured with `NEXT_PUBLIC_API_BASE_URL=https://zeroharm-ai-1.onrender.com` in Vercel. A free Render service can take time to wake after inactivity.
+
+## What SafeTwin AI Does
+
+SafeTwin AI turns disconnected industrial safety signals into a single, explainable operational decision. Rather than waiting for one sensor to cross a hard threshold or for fire/smoke to become visible, it identifies dangerous combinations early.
+
+In a typical critical case it combines: a rising gas trend, an active hot-work permit, degraded ventilation, workers in the zone, a SCADA anomaly, a shift-handover gas-smell note, and similar historical incident patterns. The result is a zone-level risk decision, immediate actions, and an evidence trail for the safety team.
+
+## Platform Architecture
+
+```text
+┌────────────────────────── Plant and Operational Data ──────────────────────────┐
+│ SCADA/TEP │ Gas sensors │ CCTV/PPE │ Fire/Smoke │ Permits │ Workers │ Shift log │
+│ Equipment │ Maintenance work orders │ Plant zones │ Historical incidents         │
+└───────────────────────────────────────┬─────────────────────────────────────────┘
+                                        │
+┌────────────────────────── Intelligence Agent Layer ────────────────────────────┐
+│ SCADA anomaly │ Gas trend │ CCTV/PPE │ Fire/smoke │ Equipment/chemical process │
+│ Asset health (C-MAPSS + AI4I) │ Incident intelligence │ Domain safety assistant │
+└───────────────────────────────────────┬─────────────────────────────────────────┘
+                                        │
+┌──────────────────────── Context and Decision Layer ────────────────────────────┐
+│ Operational data layer │ Permit-to-work intelligence │ Zone context │ Rules     │
+│ Compound-risk engine │ Risk explanation │ Action checklist │ Audit evidence    │
+└───────────────────────────────────────┬─────────────────────────────────────────┘
+                                        │
+┌────────────────────────── User Experience Layer ───────────────────────────────┐
+│ Next.js control-room dashboard │ Notifications │ Zone details │ Permit workflow │
+│ Domain Assistant │ Compliance/audit report │ Role-aware login                      │
+└────────────────────────────────────────────────────────────────────────────────┘
+```
+
+### Architecture Responsibilities
+
+| Layer | Responsibility |
+| --- | --- |
+| Data and ingestion | Reads demo records and accepts schema-compatible CSV/JSON operational uploads. |
+| Intelligence agents | Convert individual data streams into risk signals with provenance and severity. |
+| Operational context | Connects a zone with its permits, workers, equipment, work orders, and shift notes. |
+| Compound-risk engine | Applies deterministic rules and fused agent signals to calculate zone risk and escalation. |
+| Explanation and response | Produces risk factors, evidence, recommended actions, audit timeline, and safety guidance. |
+| Frontend | Gives operators a fast control-room view, authenticated workflows, notifications, and reports. |
+
+## End-to-End Decision Flow
+
+1. Sensors and operational systems submit or provide data for a plant zone.
+2. Each specialist agent assesses its own evidence: process anomaly, gas trend, worker exposure, PPE, asset condition, or incident similarity.
+3. The Operational Data Layer attaches real or synthetic permit, worker, maintenance, and shift-handover context.
+4. The Compound Risk Engine evaluates the combined condition, not only individual alarms.
+5. SafeTwin returns severity, risk score, evidence, recommended controls, and audit events.
+6. The dashboard alerts the operator; permit actions, acknowledgements, and audit reports preserve the decision trail.
+
+## Frontend and Backend Design
+
+### Frontend: Next.js Control Room
+
+The frontend provides:
+
+- Executive dashboard, plant heatmap, sensor monitor, compound-risk and incident-timeline pages.
+- A final Coke Oven/Zone B demo that presents danger, evidence, actions, and audit chronology in one view.
+- Role-aware login and persistent session handling for the safety control room.
+- Permit-to-work creation, extension, suspension, validation feedback, and action status messages.
+- Notification drawer with unread alerts, mark-as-read support, and direct navigation to compound-risk details.
+- Operational-data template downloads and CSV/JSON upload workflows.
+- Domain-aware and guideline-based safety assistant views.
+- Downloadable HTML compliance/audit report generated from the current dashboard state.
+
+### Backend: FastAPI Safety Platform
+
+The backend provides:
+
+- REST APIs for agents, dashboard data, risk calculations, operations, permits, domain assistance, and health checks.
+- Persistent runtime stores for authenticated sessions and permit workflow data; immutable seed data remains separate.
+- Role enforcement for operational permit mutations: safety supervisors and administrators can create, extend, or suspend permits.
+- Secure password hashing, bearer-token session validation, logout/revocation, and authentication audit records.
+- Pydantic validation and actionable API error responses for operational data and workflow requests.
+
+## Authentication and Permit Workflow
+
+The platform has an initial local bootstrap account for development:
+
+```text
+Username: safety.admin
+Password: SafeTwin@2026
+```
+
+Set `SAFETWIN_BOOTSTRAP_USER` and `SAFETWIN_BOOTSTRAP_PASSWORD` before first backend launch in a deployed environment. Do not use the development default password for a production deployment.
+
+Permit actions are server-authorized and persisted:
+
+1. A supervisor/admin signs in to the control room.
+2. The user creates a permit with zone, equipment, team, duration, and controls.
+3. The backend validates the plant zone and records the action.
+4. A permit can be extended only while active and with supervisor approval.
+5. A suspension requires a reason, confirmation, status update, and audit entry.
+
+## Deployment Architecture
+
+```text
+Browser
+  └─ Vercel: Next.js frontend
+       └─ NEXT_PUBLIC_API_BASE_URL
+            └─ Render: FastAPI backend
+                 ├─ Safety APIs and agents
+                 ├─ Runtime authentication/session store
+                 └─ Runtime permit workflow store
+```
+
+### Vercel Configuration
+
+For a repository containing this project under `zeroharm-ai/`, configure Vercel as follows:
+
+```text
+Framework Preset: Next.js
+Root Directory: zeroharm-ai/frontend
+Build Command: npm run build
+Install Command: npm install
+Output Directory: Next.js default (do not set to public)
+Environment variable: NEXT_PUBLIC_API_BASE_URL=https://zeroharm-ai-1.onrender.com
+```
+
+### Render Configuration
+
+When Render Root Directory is `zeroharm-ai/backend`:
+
+```text
+Build Command: pip install -r requirements.txt
+Start Command: uvicorn app.main:app --host 0.0.0.0 --port $PORT
+Python: 3.11 recommended
+```
+
+For a production system, replace local runtime files/SQLite with a managed database and secret manager. The current runtime persistence is appropriate for a prototype or single-instance demonstration, not multi-instance production deployment.
+
 ## Final Hackathon Submission Guide
 
 ### One-Line Pitch
